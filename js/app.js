@@ -220,27 +220,27 @@
         </div>
       </div>`;
   }
-
-    function renderTeam(p) {
+  function renderTeam(p) {
     return `
       ${pageHead(p, `${D.meta.teamId} · Subsystem ownership and rotating Portfolio Lead schedule.`)}
-      <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:16px">
         ${D.team
           .map(
             (m) => `
-          <div class="card card-hover">
-            <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">
-              <div style="width:56px;height:56px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-family:var(--font-mono);overflow:hidden;flex-shrink:0">
-                <img src="assets/team/${m.initials}.jpg" alt="${m.name}" class="zoomable" style="width:100%;height:100%;object-fit:cover;cursor:zoom-in" onerror="this.style.display='none';this.parentElement.append('${m.initials}')"/>
-              </div>
-              <div>
-                <div style="font-weight:700;font-size:16px">${m.name}</div>
-                <div class="mono" style="font-size:12px;color:var(--text-muted)">${m.usn}</div>
-              </div>
-              <span class="badge ${m.status === "Current Lead" ? "b-blue" : "b-slate"}" style="margin-left:auto">${m.status}</span>
+          <div class="card card-hover" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+            <div style="width:170px;height:210px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:34px;font-family:var(--font-mono);overflow:hidden;flex-shrink:0">
+              <img src="assets/team/${m.initials}.jpg" alt="${m.name}" class="zoomable" style="width:100%;height:100%;object-fit:cover;object-position:center top;cursor:zoom-in" onerror="this.style.display='none';this.parentElement.append('${m.initials}')"/>
             </div>
-            <p style="font-size:13.5px"><strong>Role:</strong> ${m.role}</p>
-            <p style="font-size:13.5px;color:var(--text-muted)"><strong>Owned Subsystem:</strong> ${m.subsystem}</p>
+            <div style="flex:1;min-width:260px">
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">
+                <div style="font-weight:800;font-size:22px">${m.name}</div>
+                <span class="badge ${m.status === "Current Lead" ? "b-blue" : "b-slate"}">${m.status}</span>
+              </div>
+              <div class="mono" style="font-size:13px;color:var(--text-muted);margin-bottom:14px">${m.usn}</div>
+              <p style="font-size:14.5px;margin-bottom:6px"><strong>Role:</strong> ${m.role}</p>
+              <p style="font-size:14.5px;color:var(--text-muted);margin-bottom:6px"><strong>Owned Subsystem:</strong> ${m.subsystem}</p>
+              <p style="font-size:14.5px;color:var(--text-muted)"><strong>Portfolio Lead Window:</strong> ${m.leadReview}</p>
+            </div>
           </div>`
           )
           .join("")}
@@ -257,14 +257,10 @@
         </div>
       </div>`;
   }
-
   function renderProblem(p) {
     return `
       ${pageHead(p, "Step 01 — Need statement, quantified design inputs, background study, and candidate FRs.")}
-      <div class="grid-2">
-        <div class="card"><div class="card-title"><span>Problem Statement</span><span class="badge b-red">Context</span></div><p style="font-size:14px">${D.meta.problemStatement}</p></div>
-        <div class="card"><div class="card-title"><span>EE-VDT Need Statement</span><span class="badge b-green">Circuit-Free Need</span></div><p style="font-size:14px">${D.meta.needStatement}</p></div>
-      </div>
+      <div class="card"><div class="card-title"><span>Problem Statement</span><span class="badge b-red">Context</span></div><p style="font-size:14px">${D.meta.problemStatement}</p></div>
       <div class="card">
         <div class="card-title"><span>Quantified Design Inputs</span><span class="badge b-blue">Source-Tagged</span></div>
         <div class="table-wrap">
@@ -706,6 +702,25 @@
   }
 
   function bindPageInteractions(pageId) {
+        mainContent.querySelectorAll(".zoomable").forEach((img) => {
+      img.addEventListener("click", () => {
+        document.getElementById("lightboxImg").src = img.src;
+        document.getElementById("lightboxCaption").textContent = img.alt;
+        document.getElementById("lightbox").classList.remove("hidden");
+      });
+    });
+
+    if (pageId === "concepts") {
+      const panel = document.getElementById("conceptDetail");
+      mainContent.querySelectorAll("[data-concept]").forEach((card) => {
+        card.addEventListener("click", () => {
+          mainContent.querySelectorAll("[data-concept]").forEach((c) => (c.style.outline = ""));
+          card.style.outline = "2px solid var(--accent)";
+          panel.innerHTML = conceptDetailHtml(Number(card.dataset.concept));
+          panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
+    }
     mainContent.querySelectorAll("[data-jump]").forEach((el) => {
       el.addEventListener("click", () => navigate(el.dataset.jump));
     });
@@ -755,8 +770,7 @@
             .catch(() => showToast("Could not copy automatically. Select the text and press Ctrl+C."));
         });
       }
-
-      mainContent.querySelectorAll(".zoomable").forEach((img) => {
+    mainContent.querySelectorAll(pageId === "verification" ? ".none" : ".zoomable").forEach((img) => {
         img.addEventListener("click", () => {
           document.getElementById("lightboxImg").src = img.src;
           document.getElementById("lightboxCaption").textContent = img.alt;
