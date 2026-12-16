@@ -45,7 +45,8 @@ window.PORTFOLIO_DATA = {
     { id: "files", num: "15", group: "ongoing", title: "Project Files & Repo", step: "Archive", status: "done", due: "Final Review", dateStamp: "18 Nov 2026" },
     { id: "roadmap", num: "R1", group: "resources", title: "Review Roadmap", step: "Rubric", status: "done", due: "All Reviews", dateStamp: "18 Nov 2026" },
     { id: "evidence", num: "R2", group: "resources", title: "Evidence & Acceptance", step: "Checklist", status: "done", due: "All Reviews", dateStamp: "18 Nov 2026" },
-    { id: "risks", num: "R3", group: "resources", title: "Risks & Decisions", step: "Proactive", status: "done", due: "Ongoing", dateStamp: "18 Nov 2026" }
+    { id: "risks", num: "R3", group: "resources", title: "Risks & Decisions", step: "Proactive", status: "done", due: "Ongoing", dateStamp: "18 Nov 2026" },
+    { id: "simLab", num: "R4", group: "resources", title: "Interactive Simulator Lab", step: "Interactive Demo", status: "active", due: "Explore", dateStamp: "Live Simulation" }
   ],
 
   steps16: [
@@ -71,7 +72,7 @@ window.PORTFOLIO_DATA = {
     { name: "Pallavi T", usn: "01FE24BEV040", initials: "PT", role: "Clock & Sender Stage (NE555, 74163, 74165)", subsystem: "Clock & Sender Circuit", leadReview: "Review 1", status: "Active" },
     { name: "Achsah Praisey G", usn: "01FE24BEV003", initials: "AP", role: "Logisim simulation Receiver & Comparator (74595, 7485, 7432)", subsystem: "Receiver & Lock Logic", leadReview: "Review 2", status: "Current Lead" },
     { name: "Ansiba S", usn: "01FE25BEV702", initials: "AS", role: "Logisim simulation, Breadboard Wiring & Hardware Testing", subsystem: "Breadboard, LEDs & Interconnect", leadReview: "Review 3", status: "Active" },
-    { name: "Mohan Reddy", usn: "01FE24BEV035", initials: "MR", role: "Logisim Simulation, Timing & Portfolio", subsystem: "Verification & System Integration", leadReview: "Review 4–Final", status: "Active" }
+    { name: "Mohan Reddy", usn: "01FE24BEV035", initials: "MR", photo: "MR-wide.jpg", role: "Logisim Simulation, Timing & Portfolio", subsystem: "Verification & System Integration", leadReview: "Review 4–Final", status: "Active" }
   ],
 
   designInputs: [
@@ -206,11 +207,7 @@ window.PORTFOLIO_DATA = {
     "Digital System Design (Verilog)",
     "Computer Organization",
     "Analog Electronic Circuits",
-    "Signals and Systems",
-    "VLSI System Design",
-    "Linear Integrated Circuits",
-    "Microcontrollers & Interfacing",
-    "Semiconductor Devices"
+    "Microcontrollers & Interfacing"
   ],
 
   verilogTabs: [
@@ -311,12 +308,12 @@ Green LED = (A=B)`
   ],
 
   datasheets: [
-    { ic: "NE555", part: "NE555", function: "Astable timer, common clock source", url: "https://www.ti.com/lit/gpn/ne555" },
-    { ic: "74163", part: "SN74LS163A", function: "4-bit synchronous counter", url: "https://www.ti.com/lit/gpn/sn74ls163a" },
+    { ic: "NE555", part: "NE555", function: "Astable timer, common clock source", url: "https://www.ti.com/lit/gpn/ne555", local: "assets/datasheets/ne555.pdf" },
+    { ic: "74163", part: "SN74LS163A", function: "4-bit synchronous counter", url: "https://www.ti.com/lit/gpn/sn74ls163a", local: "assets/datasheets/sn74ls163a.pdf" },
     { ic: "74165", part: "SN74LS165A", function: "8-bit parallel-in serial-out shift register", url: "https://www.ti.com/lit/gpn/sn74ls165a", local: "assets/datasheets/74165-ic.pdf" },
-    { ic: "74595", part: "SN74HC595", function: "8-bit serial-in parallel-out shift register", url: "https://www.ti.com/lit/gpn/sn74hc595" },
-    { ic: "7485", part: "SN74LS85", function: "4-bit magnitude comparator", url: "https://www.ti.com/lit/gpn/sn74ls85" },
-    { ic: "7432", part: "SN74LS32", function: "Quad 2-input OR gate", url: "https://www.ti.com/lit/gpn/sn74ls32" }
+    { ic: "74595", part: "SN74HC595", function: "8-bit serial-in parallel-out shift register", url: "https://www.ti.com/lit/gpn/sn74hc595", local: "assets/datasheets/sn74hc595.pdf" },
+    { ic: "7485", part: "SN74LS85", function: "4-bit magnitude comparator", url: "https://www.ti.com/lit/gpn/sn74ls85", local: "assets/datasheets/sn74ls85.pdf" },
+    { ic: "7432", part: "SN74LS32", function: "Quad 2-input OR gate", url: "https://www.ti.com/lit/gpn/sn74ls32", local: "assets/datasheets/sn74ls32.pdf" }
   ],
   bom: {
     invoice: "Invoice No. 755 · 29-10-2026 · Elekzone Technologies, Hubballi",

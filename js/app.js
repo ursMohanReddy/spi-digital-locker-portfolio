@@ -10,6 +10,7 @@
   const cmdModal = document.getElementById("cmdModal");
   const cmdInput = document.getElementById("cmdInput");
   const cmdResults = document.getElementById("cmdResults");
+  const projectPhotoUrls = new Map();
 
   function init() {
     initTheme();
@@ -20,10 +21,82 @@
     navigate(D.pages.some((p) => p.id === initialHash) ? initialHash : "home", false);
   }
 
+  function renderSimulatorLab(p) {
+    const N = D.meta.storedPasscode.length;
+    const codes = Array.from({ length: 2 ** N }, (_, value) => value.toString(2).padStart(N, "0"));
+    const selectedCode = window.SPISimulator ? window.SPISimulator.getStoredCode() : D.meta.storedPasscode;
+    return `
+      ${pageHead(p, `Explore the ${N}-bit serial lock: choose a stored code, load any input vector, then watch each clock edge and the comparator result.`)}
+      <div class="card">
+        <div class="card-title"><span>Simulator Controls</span><span class="badge b-purple">Conceptual Model · Not Hardware Measurements</span></div>
+        <div class="sim-lab-settings">
+          <label>Stored code
+            <select id="simStoredCode">
+              ${codes.map((code) => `<option value="${code}" ${code === selectedCode ? "selected" : ""}>${code}</option>`).join("")}
+            </select>
+          </label>
+          <label class="sim-speed-control">Clock animation speed
+            <input id="simSpeed" type="range" min="150" max="1200" step="50" value="500" />
+            <span id="simSpeedReadout">500 ms per step</span>
+          </label>
+        </div>
+        <p class="sim-lab-hint">Choose an input vector below, then select Send Code or advance one phase at a time with Step Clock.</p>
+        <div class="sim-test-vectors" aria-label="Quick input code choices">
+          ${codes.map((code) => `<button class="btn btn-subtle" data-sim-test-code="${code}">Load ${code}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Live Transfer Bench</span>
+          <span class="badge b-blue" id="simCycleReadout">IDLE</span>
+        </div>
+        <div class="telemetry-box sim-lab-telemetry">
+          <div class="telemetry-top">
+            <span>${N}-BIT INPUT → SERIAL LINK → LOCK</span>
+            <span id="simCodeReadout">TX: ${N}'b${D.meta.storedPasscode} | Stored: ${N}'b${selectedCode}</span>
+          </div>
+          <div class="padlock-readout">
+            <div class="padlock-state" id="padlockText"><span style="color:#ef4444">🔒 LOCKED</span></div>
+            <div class="led-bank">
+              <div class="led-item"><div class="led" id="ledGreen"></div><span>UNLOCK</span></div>
+              <div class="led-item"><div class="led red-on" id="ledRed"></div><span>LOCK</span></div>
+            </div>
+          </div>
+          <div class="dip-row">
+            ${D.meta.storedPasscode.split("").map((bit, index) => `<button class="dip-btn ${bit === "1" ? "on" : ""}" data-bit="${index}"><span>D${N - 1 - index}</span><strong>${bit}</strong></button>`).join("")}
+          </div>
+          <div class="hero-actions sim-lab-actions">
+            <button class="btn btn-primary" id="simTransmit">▶ Send Code</button>
+            <button class="btn btn-outline" id="simStep">Step Clock</button>
+            <button class="btn btn-outline" id="simReset">Reset</button>
+          </div>
+        </div>
+        <div class="sim-canvas-wrap">
+          <canvas id="spiCanvas" aria-label="SPI digital locker timing waveform"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2-Bit Comparator Truth Table</span><span class="badge b-green">All ${codes.length} Inputs</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Entered code</th><th>Stored code</th><th>Comparator</th><th>Expected lock</th></tr></thead>
+            <tbody id="simLabTruthRows">
+              ${codes.map((code) => `<tr><td class="mono">${code}</td><td class="mono">${selectedCode}</td><td>${code === selectedCode ? "A = B" : code > selectedCode ? "A > B" : "A < B"}</td><td><span class="badge ${code === selectedCode ? "b-green" : "b-red"}">${code === selectedCode ? "UNLOCKED" : "LOCKED"}</span></td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
   function initTheme() {
     const saved = localStorage.getItem("spi-theme") || "light";
+    const savedPalette = localStorage.getItem("spi-palette") || "yellow";
     document.documentElement.setAttribute("data-theme", saved);
+    document.documentElement.setAttribute("data-palette", savedPalette);
     document.getElementById("themeToggle").textContent = saved === "dark" ? "☀️" : "🌙";
+    document.getElementById("paletteSelect").value = savedPalette;
   }
 
   function showToast(msg) {
@@ -31,6 +104,197 @@
     t.textContent = msg;
     t.classList.add("show");
     setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  function openProjectPhotoDb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error("This browser does not support saved photo galleries."));
+        return;
+      }
+      const request = window.indexedDB.open("spi-project-gallery", 1);
+      let blocked = false;
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains("photos")) {
+          db.createObjectStore("photos", { keyPath: "id" });
+        }
+      };
+      request.onsuccess = () => {
+        if (blocked) {
+          request.result.close();
+          return;
+        }
+        resolve(request.result);
+      };
+      request.onerror = () => reject(request.error || new Error("Could not open the saved photo gallery."));
+      request.onblocked = () => {
+        blocked = true;
+        reject(new Error("Photo gallery is blocked by another open page. Close older portfolio tabs and try again."));
+      };
+    });
+  }
+
+  async function getProjectPhotos() {
+    const db = await openProjectPhotoDb();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction("photos", "readonly");
+      const request = transaction.objectStore("photos").getAll();
+      transaction.oncomplete = () => {
+        db.close();
+        resolve(request.result.sort((a, b) => b.createdAt - a.createdAt));
+      };
+      transaction.onerror = () => {
+        db.close();
+        reject(transaction.error || new Error("Could not read the saved photo gallery."));
+      };
+      transaction.onabort = () => {
+        db.close();
+        reject(transaction.error || new Error("Reading the photo gallery was cancelled."));
+      };
+    });
+  }
+
+  function verifyProjectPhoto(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const image = new Image();
+      const finish = (isValid) => {
+        URL.revokeObjectURL(url);
+        resolve(isValid);
+      };
+      image.onload = () => finish(image.naturalWidth > 0 && image.naturalHeight > 0);
+      image.onerror = () => finish(false);
+      image.src = url;
+    });
+  }
+
+  async function saveProjectPhotos(fileList) {
+    const files = Array.from(fileList);
+    if (!files.length) return 0;
+    const maxFileSize = 15 * 1024 * 1024;
+    const invalidFiles = files.filter((file) => !file.type.startsWith("image/") || file.size > maxFileSize);
+    if (invalidFiles.length) {
+      const names = invalidFiles.map((file) => file.name).join(", ");
+      throw new Error(`Choose image files up to 15 MB each. Not added: ${names}`);
+    }
+    const invalidImages = [];
+    for (const file of files) {
+      if (!await verifyProjectPhoto(file)) invalidImages.push(file.name);
+    }
+    if (invalidImages.length) {
+      throw new Error(`These files could not be opened as images and were not added: ${invalidImages.join(", ")}`);
+    }
+
+    const photos = files.map((file) => ({
+      id: window.crypto && window.crypto.randomUUID
+        ? window.crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      name: file.name,
+      type: file.type,
+      blob: file,
+      createdAt: Date.now()
+    }));
+    const db = await openProjectPhotoDb();
+    try {
+      await new Promise((resolve, reject) => {
+        const transaction = db.transaction("photos", "readwrite");
+        const store = transaction.objectStore("photos");
+        photos.forEach((photo) => store.add(photo));
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error || new Error("Could not save your photos."));
+        transaction.onabort = () => reject(transaction.error || new Error("Saving your photos was cancelled."));
+      });
+    } finally {
+      db.close();
+    }
+    return photos.length;
+  }
+
+  async function deleteProjectPhoto(id) {
+    const db = await openProjectPhotoDb();
+    try {
+      await new Promise((resolve, reject) => {
+        const transaction = db.transaction("photos", "readwrite");
+        transaction.objectStore("photos").delete(id);
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error || new Error("Could not delete the selected photo."));
+        transaction.onabort = () => reject(transaction.error || new Error("Deleting the selected photo was cancelled."));
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async function deleteAllProjectPhotos() {
+    const db = await openProjectPhotoDb();
+    try {
+      await new Promise((resolve, reject) => {
+        const transaction = db.transaction("photos", "readwrite");
+        transaction.objectStore("photos").clear();
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error || new Error("Could not clear the photo gallery."));
+        transaction.onabort = () => reject(transaction.error || new Error("Clearing the photo gallery was cancelled."));
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async function renderProjectPhotoGallery() {
+    const gallery = document.getElementById("projectPhotoGallery");
+    if (!gallery) return;
+    projectPhotoUrls.forEach((url) => URL.revokeObjectURL(url));
+    projectPhotoUrls.clear();
+    gallery.replaceChildren();
+
+    const photos = await getProjectPhotos();
+    document.getElementById("clearProjectPhotos").disabled = photos.length === 0;
+    if (!photos.length) {
+      const empty = document.createElement("p");
+      empty.className = "project-photo-empty";
+      empty.textContent = "No personal project photos added yet.";
+      gallery.appendChild(empty);
+      return;
+    }
+
+    photos.forEach((photo) => {
+      const figure = document.createElement("figure");
+      figure.className = "project-photo";
+      const image = document.createElement("img");
+      const imageUrl = URL.createObjectURL(photo.blob);
+      projectPhotoUrls.set(photo.id, imageUrl);
+      image.src = imageUrl;
+      image.alt = photo.name;
+      image.loading = "lazy";
+      image.addEventListener("click", () => {
+        document.getElementById("lightboxImg").src = imageUrl;
+        document.getElementById("lightboxCaption").textContent = photo.name;
+        document.getElementById("lightbox").classList.remove("hidden");
+      });
+      const caption = document.createElement("figcaption");
+      const name = document.createElement("span");
+      name.textContent = photo.name;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "btn btn-outline";
+      remove.textContent = "Delete photo";
+      remove.addEventListener("click", async () => {
+        remove.disabled = true;
+        try {
+          await deleteProjectPhoto(photo.id);
+          await renderProjectPhotoGallery();
+          showToast("Photo deleted");
+        } catch (error) {
+          console.error(error);
+          remove.disabled = false;
+          showToast(error.message || "Could not delete the photo.");
+        }
+      });
+      caption.append(name, remove);
+      figure.append(image, caption);
+      gallery.appendChild(figure);
+    });
   }
 
   function renderSidebar() {
@@ -71,6 +335,10 @@
   }
 
   function navigate(pageId, pushHash = true) {
+    if (currentPage === "verification" && pageId !== "verification") {
+      projectPhotoUrls.forEach((url) => URL.revokeObjectURL(url));
+      projectPhotoUrls.clear();
+    }
     currentPage = pageId;
     if (pushHash) location.hash = pageId;
     renderSidebar();
@@ -102,6 +370,7 @@
       case "architecture": return renderArchitecture(p);
       case "calculations": return renderCalculations(p);
       case "integration": return renderIntegration(p);
+      case "simLab": return renderSimulatorLab(p);
       case "verification": return renderVerification(p);
       case "validation": return renderValidation(p);
       case "failures": return renderFailures(p);
@@ -134,6 +403,7 @@
             <div class="hero-actions">
               <button class="btn btn-primary" data-jump="architecture">Explore Architecture →</button>
               <button class="btn btn-outline" data-jump="verification">Circuit & Verification</button>
+              <button class="btn btn-outline" data-jump="simLab">Open Simulator Lab</button>
               <button class="btn btn-outline" data-jump="notebook">Weekly Notebook</button>
             </div>
           </div>
@@ -228,8 +498,8 @@
           .map(
             (m) => `
           <div class="card card-hover" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
-            <div style="width:170px;height:210px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:34px;font-family:var(--font-mono);overflow:hidden;flex-shrink:0">
-              <img src="assets/team/${m.initials}.jpg" alt="${m.name}" class="zoomable" style="width:100%;height:100%;object-fit:cover;object-position:center top;cursor:zoom-in" onerror="this.style.display='none';this.parentElement.append('${m.initials}')"/>
+            <div style="width:260px;height:220px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:34px;font-family:var(--font-mono);overflow:hidden;flex-shrink:0">
+              <img src="assets/team/${m.photo || m.initials + ".jpg"}" alt="${m.name}" class="zoomable" style="width:260px;height:220px;object-fit:cover;object-position:${m.photo ? "left center" : "center center"};cursor:zoom-in" onerror="this.style.display='none';this.parentElement.append('${m.initials}')"/>
             </div>
             <div style="flex:1;min-width:260px">
               <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">
@@ -330,6 +600,8 @@
 
   function renderFRs(p) {
     const N = D.meta.storedPasscode.length;
+    const savedFreezeDate = localStorage.getItem("spi-fr-freeze-date") || "";
+    const freezeDate = /^\d{4}-\d{2}-\d{2}$/.test(savedFreezeDate) ? savedFreezeDate : "";
     return `
       ${pageHead(p, "Step 03 — Live Functional Requirements Table (Appendix C) with verification methods and freeze history.")}
       <div class="card">
@@ -350,6 +622,11 @@
       <div class="card">
         <div class="card-title"><span>FR Change History Log</span><span class="badge b-slate">Audit Trail</span></div>
         <p style="font-size:13.5px;color:var(--text-muted)"><strong>18 Nov 2026:</strong> Standardized all FR bit-widths to ${N}-bit access codes following Review 1 observation. Freeze date will be stamped upon Mentor sign-off at Review 3.</p>
+        <div class="freeze-date-field">
+          <label for="frFreezeDate">Mentor approval / FR freeze date</label>
+          <input id="frFreezeDate" type="date" value="${freezeDate}" />
+          <span>Saved in this browser. Add the date after mentor approval.</span>
+        </div>
       </div>`;
   }
 
@@ -360,45 +637,45 @@
       <div class="card">
         <div class="card-title"><span>Interactive Six-IC Signal Flow</span><span class="badge b-blue">Animated Bus · Click Any Block</span></div>
         <svg class="arch-svg" viewBox="0 0 920 270" xmlns="http://www.w3.org/2000/svg">
-          <rect x="12" y="45" width="160" height="175" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2" class="arch-node" data-arch="input"/>
-          <text x="92" y="108" text-anchor="middle" fill="#38bdf8" font-family="Inter" font-weight="700" font-size="14">Code Entry</text>
-          <text x="92" y="132" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11">${N}-bit DIP Switches</text>
-          <text x="92" y="152" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">FR1 · FR5</text>
+          <rect x="12" y="45" width="160" height="175" rx="12" fill="#0c2018" stroke="#ffb800" stroke-width="2" class="arch-node" data-arch="input"/>
+          <text x="92" y="108" text-anchor="middle" fill="#ffb800" font-family="Inter" font-weight="700" font-size="14">Code Entry</text>
+          <text x="92" y="132" text-anchor="middle" fill="#c9d8cf" font-family="JetBrains Mono" font-size="11">${N}-bit DIP Switches</text>
+          <text x="92" y="152" text-anchor="middle" fill="#9db5a8" font-family="JetBrains Mono" font-size="10">FR1 · FR5</text>
 
-          <line x1="172" y1="132" x2="218" y2="132" stroke="#38bdf8" stroke-width="2.5" class="spi-flow"/>
+          <line x1="172" y1="132" x2="218" y2="132" stroke="#ffb800" stroke-width="2.5" class="spi-flow"/>
 
-          <rect x="218" y="30" width="195" height="205" rx="14" fill="#0f172a" stroke="#0ea5e9" stroke-width="2" class="arch-node" data-arch="master"/>
-          <text x="315" y="65" text-anchor="middle" fill="#38bdf8" font-family="Inter" font-weight="800" font-size="15">Sender Stage</text>
-          <text x="315" y="92" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono" font-size="12">NE555 Clock</text>
-          <text x="315" y="118" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">74163 Counter</text>
-          <text x="315" y="144" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">74165 PISO Register</text>
+          <rect x="218" y="30" width="195" height="205" rx="14" fill="#0c2018" stroke="#ffb800" stroke-width="2" class="arch-node" data-arch="master"/>
+          <text x="315" y="65" text-anchor="middle" fill="#ffb800" font-family="Inter" font-weight="800" font-size="15">Sender Stage</text>
+          <text x="315" y="92" text-anchor="middle" fill="#e6ede8" font-family="JetBrains Mono" font-size="12">NE555 Clock</text>
+          <text x="315" y="118" text-anchor="middle" fill="#9db5a8" font-family="JetBrains Mono" font-size="11">74163 Counter</text>
+          <text x="315" y="144" text-anchor="middle" fill="#9db5a8" font-family="JetBrains Mono" font-size="11">74165 PISO Register</text>
           <text x="315" y="198" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="11">Governs: FR1, FR4</text>
 
           <g class="arch-node" data-arch="bus">
             <line x1="413" y1="85" x2="545" y2="85" stroke="#10b981" stroke-width="3" class="spi-flow"/>
             <text x="479" y="76" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-weight="700" font-size="11">SERIAL DATA →</text>
 
-            <line x1="413" y1="135" x2="545" y2="135" stroke="#38bdf8" stroke-width="3" class="spi-flow"/>
-            <text x="479" y="126" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono" font-weight="700" font-size="11">SHARED CLOCK →</text>
+            <line x1="413" y1="135" x2="545" y2="135" stroke="#ffb800" stroke-width="3" class="spi-flow"/>
+            <text x="479" y="126" text-anchor="middle" fill="#ffb800" font-family="JetBrains Mono" font-weight="700" font-size="11">SHARED CLOCK →</text>
 
             <line x1="413" y1="185" x2="545" y2="185" stroke="#a855f7" stroke-width="3" class="spi-flow"/>
             <text x="479" y="176" text-anchor="middle" fill="#a855f7" font-family="JetBrains Mono" font-weight="700" font-size="11">LOAD / LATCH →</text>
           </g>
 
-          <rect x="545" y="30" width="195" height="205" rx="14" fill="#0f172a" stroke="#8b5cf6" stroke-width="2" class="arch-node" data-arch="slave"/>
+          <rect x="545" y="30" width="195" height="205" rx="14" fill="#0c2018" stroke="#8b5cf6" stroke-width="2" class="arch-node" data-arch="slave"/>
           <text x="642" y="65" text-anchor="middle" fill="#a78bfa" font-family="Inter" font-weight="800" font-size="15">Receiver Stage</text>
-          <text x="642" y="92" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono" font-size="12">74595 SIPO Register</text>
-          <text x="642" y="118" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">7485 Comparator</text>
-          <text x="642" y="144" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">Stored: ${N}'b${D.meta.storedPasscode}</text>
+          <text x="642" y="92" text-anchor="middle" fill="#e6ede8" font-family="JetBrains Mono" font-size="12">74595 SIPO Register</text>
+          <text x="642" y="118" text-anchor="middle" fill="#9db5a8" font-family="JetBrains Mono" font-size="11">7485 Comparator</text>
+          <text x="642" y="144" text-anchor="middle" fill="#9db5a8" font-family="JetBrains Mono" font-size="11">Stored: ${N}'b${D.meta.storedPasscode}</text>
           <text x="642" y="198" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono" font-size="11">Governs: FR2, FR3</text>
 
           <line x1="740" y1="132" x2="778" y2="132" stroke="#10b981" stroke-width="2.5" class="spi-flow"/>
 
-          <rect x="778" y="45" width="130" height="175" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2" class="arch-node" data-arch="compare"/>
+          <rect x="778" y="45" width="130" height="175" rx="12" fill="#0c2018" stroke="#10b981" stroke-width="2" class="arch-node" data-arch="compare"/>
           <text x="843" y="88" text-anchor="middle" fill="#10b981" font-family="Inter" font-weight="700" font-size="13">Lock Output</text>
           <text x="843" y="118" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="11">● Green: A = B</text>
           <text x="843" y="140" text-anchor="middle" fill="#ef4444" font-family="JetBrains Mono" font-size="11">● Red: A ≠ B</text>
-          <text x="843" y="170" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">7432 OR gate</text>
+          <text x="843" y="170" text-anchor="middle" fill="#9db5a8" font-family="JetBrains Mono" font-size="10">7432 OR gate</text>
         </svg>
 
         <div id="archInspector" style="margin-top:14px;padding:14px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border)">
@@ -424,18 +701,68 @@
     const bom = D.bom;
     const money = (n) => n.toFixed(2);
     return `
-      ${pageHead(p, "Steps 06–09 — Design calculations (NE555 clock, LED resistor) and Bill of Materials (Due Review 4).")}
+      ${pageHead(p, "Steps 06–09 — Detailed timing, logic, output-load and component calculations with final measurements pending breadboard verification.")}
       <div class="grid-2">
         <div class="card">
           <div class="card-title"><span>Calc 01 · NE555 Clock Frequency</span><span class="badge b-blue">Serves FR1, FR4</span></div>
-          <p class="mono" style="font-size:13px;margin-bottom:8px">f ≈ 1.44 / ((R1 + 2·R2) · C)</p>
-          <p style="font-size:13.5px;color:var(--text-muted)">Choose R1, R2 and C so the clock is slow (a few Hz) and every shift can be seen on the LEDs. Capacitors bought: 1 µF (×2) and 4.7 µF (×1). Final resistor values and the calculated frequency: add here after calculation.</p>
+          <p class="mono calc-formula">f ≈ 1.44 / ((R1 + 2R2) × C)</p>
+          <p class="calc-note"><strong>Requirement:</strong> few-hertz clock, one visible shift per clock pulse.</p>
+          <div class="calc-steps">
+            <div><span>1</span><p>Select purchased capacitor <strong>C = 4.7 µF</strong>.</p></div>
+            <div><span>2</span><p>Choose standard resistors <strong>R1 = 10 kΩ</strong>, <strong>R2 = 10 kΩ</strong>.</p></div>
+            <div><span>3</span><p><strong>f ≈ 1.44 / ((10k + 20k) × 4.7µ)</strong></p></div>
+            <div><span>4</span><p><strong>f ≈ 10.21 Hz</strong>; period <strong>T ≈ 98 ms</strong>.</p></div>
+          </div>
+          <p class="calc-result"><strong>Design result:</strong> 10.21 Hz is visible and gives about 98 ms between shifts. Final measured frequency is pending Step 13.</p>
         </div>
         <div class="card">
           <div class="card-title"><span>Calc 02 · Status LED Resistor</span><span class="badge b-green">Serves FR3</span></div>
-          <p class="mono" style="font-size:13px;margin-bottom:8px">R = (V_supply − V_LED) / I_LED</p>
-          <p style="font-size:13.5px;color:var(--text-muted)">Example for a 5 V supply, an LED drop of about 2 V and 10 mA: R = 3 V / 10 mA = 300 Ω, so use 330 Ω. Check the output current limit of the IC that drives the LED; if it is weak, use a larger resistor such as 1 kΩ (about 3 mA). Confirm with your actual LEDs and ICs.</p>
+          <p class="mono calc-formula">R = (V_supply − V_LED) / I_LED</p>
+          <div class="calc-steps">
+            <div><span>1</span><p>Assume <strong>5 V supply</strong>, red/green LED drop <strong>2 V</strong>.</p></div>
+            <div><span>2</span><p>Design current target: <strong>I_LED = 10 mA</strong>.</p></div>
+            <div><span>3</span><p><strong>R = (5 − 2) / 0.010 = 300 Ω</strong>.</p></div>
+            <div><span>4</span><p>Select next higher standard value <strong>330 Ω</strong>.</p></div>
+          </div>
+          <p class="calc-result"><strong>Design result:</strong> about <strong>9.09 mA</strong> per LED at 330 Ω. Confirm actual LED voltage and IC source/sink current before final wiring.</p>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Calc 03 · Transfer and Counter Timing</span><span class="badge b-amber">2-Bit Window</span></div>
+        <div class="calc-grid">
+          <div class="calc-block">
+            <strong>Transfer duration</strong>
+            <p><span class="mono">2 bits × 98 ms ≈ 196 ms</span></p>
+            <p>Each 74165 bit is shifted on one clock pulse; 74595 receives both bits and presents a stable 2-bit code.</p>
+          </div>
+          <div class="calc-block">
+            <strong>Counter limit</strong>
+            <p><span class="mono">74163 count = 00 → 01 → 10</span></p>
+            <p>The two active shift states are 01 and 10. Decode state 10 to stop or latch the attempt, preventing extra shifts.</p>
+          </div>
+          <div class="calc-block">
+            <strong>Reset behavior</strong>
+            <p><span class="mono">Reset → Red ON · Green OFF</span></p>
+            <p>The safe state is independent of stored-code coincidence and must be verified before normal operation.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Calc 04 · 7485 Comparator Truth Table</span><span class="badge b-purple">4/4 Codes</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Entered A</th><th>Stored B</th><th>A &gt; B</th><th>A = B</th><th>A &lt; B</th><th>Output</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">00</td><td class="mono">10</td><td>0</td><td>0</td><td>1</td><td><span class="badge b-red">Red · Locked</span></td></tr>
+              <tr><td class="mono">01</td><td class="mono">10</td><td>0</td><td>0</td><td>1</td><td><span class="badge b-red">Red · Locked</span></td></tr>
+              <tr><td class="mono">10</td><td class="mono">10</td><td>0</td><td>1</td><td>0</td><td><span class="badge b-green">Green · Unlocked</span></td></tr>
+              <tr><td class="mono">11</td><td class="mono">10</td><td>1</td><td>0</td><td>0</td><td><span class="badge b-red">Red · Locked</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-top:10px">Tie unused upper 7485 inputs to the correct fixed logic levels and set the cascade inputs for comparison of the 2-bit code.</p>
       </div>
 
       <div class="card">
@@ -467,10 +794,16 @@
       course: c,
       count: D.decisions.filter((d) => d.course.toLowerCase().includes(c.toLowerCase()) || d.meets.toLowerCase().includes(c.toLowerCase())).length
     }));
-    const maxC = Math.max(2, ...counts.map((x) => x.count));
+    const priority = {
+      "Digital Circuits": { rank: "CORE", detail: "Combinational logic · flip-flops · counters · registers" },
+      "Analog Electronic Circuits": { rank: "HIGH", detail: "NE555 RC timing · oscillator stability · LEDs" },
+      "Digital System Design (Verilog)": { rank: "HIGH", detail: "Datapath modelling · state sequencing · simulation" },
+      "Computer Organization": { rank: "SUPPORT", detail: "Control sequencing · input · datapath · output" },
+      "Microcontrollers & Interfacing": { rank: "SUPPORT", detail: "Serial transfer concepts · clock · data · latch" }
+    };
 
     return `
-      ${pageHead(p, "Steps 03–13 — Foundation Integration Decision Cards and automatic 9-course coverage strip.")}
+      ${pageHead(p, "Steps 03–13 — Decision cards linked to the five subjects that directly support this project.")}
       <div class="card">
         <div class="card-title">
           <span>Decision Cards (${filtered.length} shown)</span>
@@ -500,16 +833,30 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span>9-Course Foundation Coverage Strip (Auto-Computed)</span><span class="badge b-purple">Live Count</span></div>
-        ${counts
-          .map(
-            (x) => `
-          <div class="bar-row">
-            <div class="bar-meta"><span>${x.course}</span><span class="mono">${x.count} card(s)</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((x.count / maxC) * 100)}%"></div></div>
-          </div>`
-          )
-          .join("")}
+        <div class="card-title"><span>Subject Integration Map</span><span class="badge b-purple">Importance Branches</span></div>
+        <div class="foundation-tree">
+          <div class="tree-root">
+            <span class="tree-root-icon">01</span>
+            <div><strong>SPI Digital Locker</strong><small>System integration outcome</small></div>
+          </div>
+          <div class="tree-trunk"></div>
+          <div class="foundation-branches">
+            ${counts
+              .map((x, index) => {
+                const meta = priority[x.course];
+                return `
+                  <div class="foundation-node node-${index + 1}">
+                    <div class="node-connector"></div>
+                    <span class="importance ${meta.rank === "CORE" ? "importance-core" : meta.rank === "HIGH" ? "importance-high" : ""}">${meta.rank}</span>
+                    <strong>${x.course}</strong>
+                    <small>${meta.detail}</small>
+                    <span class="node-count">${x.count} linked decision${x.count === 1 ? "" : "s"}</span>
+                  </div>`;
+              })
+              .join("")}
+          </div>
+        </div>
+      </div>
       </div>`;
   }
 
@@ -537,19 +884,28 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span>Logisim-evolution Simulation & Breadboard Evidence</span><span class="badge b-green">Click Image to Zoom</span></div>
-        <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:12px">Place your Logisim-evolution screenshot in <code>assets/images/logisim-circuit.jpg</code> and your breadboard photo in <code>assets/images/breadboard.jpg</code> to display them interactively here.</p>
+        <div class="card-title"><span>Your Logisim-evolution & Breadboard Evidence</span><span class="badge b-green">Click Image to Zoom</span></div>
+        <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:12px">These two slots are for your team's actual project evidence. Add personal photos in the editable gallery below.</p>
         <div class="grid-2">
           <div style="border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center">
             <img src="assets/images/logisim-circuit.jpg" alt="Logisim-evolution circuit" class="zoomable" style="width:100%;max-height:220px;object-fit:cover;border-radius:8px;cursor:zoom-in" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
-            <div style="display:none;padding:34px 10px;color:var(--text-muted);font-size:12.5px">Drop <code>logisim-circuit.jpg</code> into <code>assets/images/</code></div>
+            <div style="display:none;padding:34px 10px;color:var(--text-muted);font-size:12.5px">Add your Logisim screenshot as <code>assets/images/logisim-circuit.jpg</code></div>
             <div style="font-size:12px;color:var(--text-muted);margin-top:8px">Fig 8.1 — Logisim-evolution six-IC circuit</div>
           </div>
           <div style="border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center">
-            <img src="assets/images/breadboard.jpg" alt="Breadboard prototype" class="zoomable" style="width:100%;max-height:220px;object-fit:cover;border-radius:8px;cursor:zoom-in" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
-            <div style="display:none;padding:34px 10px;color:var(--text-muted);font-size:12.5px">Drop <code>breadboard.jpg</code> into <code>assets/images/</code></div>
+            <div style="padding:34px 10px;color:var(--text-muted);font-size:12.5px">Add your team's breadboard photo as <code>assets/images/breadboard.jpg</code></div>
             <div style="font-size:12px;color:var(--text-muted);margin-top:8px">Fig 8.2 — Breadboard prototype</div>
           </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Your Project Photo Gallery</span><span class="badge b-blue">Add / Delete</span></div>
+          <div class="project-photo-toolbar">
+            <label class="btn btn-primary" for="projectPhotoInput">+ Add project photos</label>
+            <input id="projectPhotoInput" type="file" accept="image/*" multiple hidden />
+            <button class="btn btn-outline" id="clearProjectPhotos" type="button" disabled>Delete all</button>
+          </div>
+          <p class="project-photo-note">Choose your own locker, breadboard, or test-bench photos. They are saved in this browser only (up to 15 MB per photo) and are not included in the repository. Add your actual build evidence above as project files.</p>
+          <div id="projectPhotoGallery" class="project-photo-gallery" aria-live="polite"></div>
         </div>
       </div>`;
   }
@@ -710,6 +1066,14 @@
       });
     });
 
+    if (pageId === "frs") {
+      const freezeDateInput = document.getElementById("frFreezeDate");
+      freezeDateInput.addEventListener("change", () => {
+        localStorage.setItem("spi-fr-freeze-date", freezeDateInput.value);
+        showToast("Approval date saved");
+      });
+    }
+
     if (pageId === "concepts") {
       const panel = document.getElementById("conceptDetail");
       mainContent.querySelectorAll("[data-concept]").forEach((card) => {
@@ -725,8 +1089,46 @@
       el.addEventListener("click", () => navigate(el.dataset.jump));
     });
 
-    if (pageId === "home" && window.SPISimulator) {
+    if ((pageId === "home" || pageId === "simLab") && window.SPISimulator) {
       window.SPISimulator.init();
+    }
+
+    if (pageId === "simLab" && window.SPISimulator) {
+      const codes = Array.from({ length: 2 ** D.meta.storedPasscode.length }, (_, value) =>
+        value.toString(2).padStart(D.meta.storedPasscode.length, "0")
+      );
+      const storedSelect = document.getElementById("simStoredCode");
+      const speedInput = document.getElementById("simSpeed");
+      const speedReadout = document.getElementById("simSpeedReadout");
+      const truthRows = document.getElementById("simLabTruthRows");
+      window.SPISimulator.setStepDelay(speedInput.value);
+
+      const updateTruthTable = (storedCode) => {
+        truthRows.innerHTML = codes
+          .map((code) => {
+            const matches = code === storedCode;
+            const relation = matches ? "A = B" : code > storedCode ? "A > B" : "A < B";
+            return `<tr><td class="mono">${code}</td><td class="mono">${storedCode}</td><td>${relation}</td><td><span class="badge ${matches ? "b-green" : "b-red"}">${matches ? "UNLOCKED" : "LOCKED"}</span></td></tr>`;
+          })
+          .join("");
+      };
+
+      storedSelect.addEventListener("change", () => {
+        window.SPISimulator.setStoredCode(storedSelect.value);
+        updateTruthTable(storedSelect.value);
+      });
+
+      speedInput.addEventListener("input", () => {
+        window.SPISimulator.setStepDelay(speedInput.value);
+        speedReadout.textContent = `${speedInput.value} ms per step`;
+      });
+
+      mainContent.querySelectorAll("[data-sim-test-code]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          window.SPISimulator.setEnteredCode(btn.dataset.simTestCode);
+          showToast(`Loaded input code ${btn.dataset.simTestCode}`);
+        });
+      });
     }
 
     if (pageId === "architecture") {
@@ -754,6 +1156,37 @@
       const activeTab = D.verilogTabs.find((t) => t.id === activeVerilogTab) || D.verilogTabs[0];
       const pre = document.getElementById("verilogCodePre");
       if (pre) pre.textContent = activeTab.code;
+
+      const photoInput = document.getElementById("projectPhotoInput");
+      photoInput.addEventListener("change", async () => {
+        try {
+          const count = await saveProjectPhotos(photoInput.files);
+          await renderProjectPhotoGallery();
+          if (count) showToast(`${count} photo${count === 1 ? "" : "s"} added`);
+        } catch (error) {
+          console.error(error);
+          showToast(error.message || "Could not add the selected photos.");
+        } finally {
+          photoInput.value = "";
+        }
+      });
+
+      document.getElementById("clearProjectPhotos").addEventListener("click", async () => {
+        if (!window.confirm("Delete all photos saved in this browser's project gallery?")) return;
+        try {
+          await deleteAllProjectPhotos();
+          await renderProjectPhotoGallery();
+          showToast("Photo gallery cleared");
+        } catch (error) {
+          console.error(error);
+          showToast(error.message || "Could not clear the photo gallery.");
+        }
+      });
+
+      renderProjectPhotoGallery().catch((error) => {
+        console.error(error);
+        showToast(error.message || "Could not load the saved photo gallery.");
+      });
 
       mainContent.querySelectorAll("[data-vtab]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -829,6 +1262,12 @@
       document.documentElement.setAttribute("data-theme", next);
       localStorage.setItem("spi-theme", next);
       document.getElementById("themeToggle").textContent = next === "dark" ? "☀️" : "🌙";
+    });
+    document.getElementById("paletteSelect").addEventListener("change", (e) => {
+      const palette = e.target.value;
+      document.documentElement.setAttribute("data-palette", palette);
+      localStorage.setItem("spi-palette", palette);
+      showToast(`${e.target.options[e.target.selectedIndex].text} selected`);
     });
 
     document.getElementById("searchTrigger").addEventListener("click", openCmd);
