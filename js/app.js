@@ -328,7 +328,11 @@
 
     sidebarNav.querySelectorAll(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => {
-        navigate(btn.dataset.page);
+        if (location.pathname.replace(/\\/g, "/").includes("/pages/")) {
+          location.href = `${btn.dataset.page}.html#${btn.dataset.page}`;
+        } else {
+          navigate(btn.dataset.page);
+        }
         sidebar.classList.remove("open");
       });
     });
@@ -496,10 +500,13 @@
       <div style="display:flex;flex-direction:column;gap:16px">
         ${D.team
           .map(
-            (m) => `
+            (m) => {
+              const fileName = m.photo || m.initials + ".jpg";
+              const rawImageUrl = `https://raw.githubusercontent.com/ursMohanReddy/spi-digital-locker-portfolio/main/assets/team/${fileName}`;
+              return `
           <div class="card card-hover" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
             <div style="width:260px;height:220px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:34px;font-family:var(--font-mono);overflow:hidden;flex-shrink:0">
-              <img src="assets/team/${m.photo || m.initials + ".jpg"}" alt="${m.name}" class="zoomable" style="width:260px;height:220px;object-fit:cover;object-position:${m.photo ? "left center" : "center center"};cursor:zoom-in" onerror="this.style.display='none';this.parentElement.append('${m.initials}')"/>
+              <img src="assets/team/${fileName}" alt="${m.name}" class="zoomable" style="width:260px;height:220px;object-fit:cover;object-position:${m.photo ? "left center" : "center center"};cursor:zoom-in" onerror="this.onerror=function(){this.style.display='none';this.parentElement.appendChild(document.createTextNode('${m.initials}'))};this.src='${rawImageUrl}'"/>
             </div>
             <div style="flex:1;min-width:260px">
               <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">
@@ -511,7 +518,8 @@
               <p style="font-size:14.5px;color:var(--text-muted);margin-bottom:6px"><strong>Owned Subsystem:</strong> ${m.subsystem}</p>
               <p style="font-size:14.5px;color:var(--text-muted)"><strong>Portfolio Lead Window:</strong> ${m.leadReview}</p>
             </div>
-          </div>`
+          </div>`;
+            }
           )
           .join("")}
       </div>

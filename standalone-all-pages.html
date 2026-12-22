@@ -1,0 +1,2973 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPI Digital Locker — Team 13 | KLE Tech EE-VDT Portfolio</title>
+  <style>
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-alt: #f5f9fc;
+  --border: #e1e9f1;
+  --text: #14284b;
+  --text-muted: #5a6b84;
+
+  --accent: #0f8b8d;
+  --accent-soft: rgba(15, 139, 141, 0.10);
+  --accent-hover: #0b6e70;
+  --accent-ink: #ffffff;
+  --brand-start: #14284b;
+  --brand-end: #0f8b8d;
+  --indigo: #5b5fc7;
+  --kle-red: #c8102e;
+
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #ef4444;
+  --violet: #5b5fc7;
+
+  --sidebar-bg: linear-gradient(180deg, #eef8fb 0%, #f3f6fd 100%);
+  --sidebar-hover: #e1f0f5;
+  --sidebar-border: #cfe6ee;
+  --sidebar-text: #2b3f63;
+  --sidebar-hover-text: #14284b;
+  --sidebar-muted: #7a8aa3;
+  --sidebar-active-bg: linear-gradient(90deg, rgba(15,139,141,0.16), rgba(15,139,141,0.03));
+  --sidebar-active-text: #0b6e70;
+  --dot-upcoming: #b3c2d6;
+
+  --hero-bg: linear-gradient(135deg, #ffffff 0%, #f4f9fc 55%, #e4f3f5 100%);
+  --hero-text: #14284b;
+  --hero-muted: #5a6b84;
+  --hero-border: #dbe7ef;
+  --hero-shadow: 0 12px 32px rgba(91, 95, 199, 0.12);
+  --panel-bg: #f4f8fb;
+  --panel-border: #dbe7ef;
+  --telemetry-bg: rgba(255, 255, 255, 0.88);
+  --led-off: #e2e8f0;
+  --led-off-border: #cbd5e1;
+  --dip-bg: #eef3f8;
+  --dip-border: #d3dde8;
+  --dip-text: #5a6b84;
+  --outline-text: #14284b;
+  --outline-border: #c9d6e3;
+  --stamp-bg: #eef8f8;
+  --stamp-text: #0b6e70;
+  --stamp-border: #cfe6e8;
+  --code-bg: #0b1a33;
+  --code-head: #12254a;
+  --code-border: #1e3354;
+
+  --shadow: 0 4px 20px rgba(20, 40, 75, 0.06);
+  --radius: 12px;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+[data-theme="dark"] {
+  --bg: #07101f;
+  --surface: #0d1b33;
+  --surface-alt: #13244260;
+  --surface-alt: #132442;
+  --border: #1e3354;
+  --text: #f1f5f9;
+  --text-muted: #9bb0c9;
+
+  --accent: #2dd4d6;
+  --accent-soft: rgba(45, 212, 214, 0.14);
+  --accent-hover: #5eead4;
+  --accent-ink: #06303a;
+  --brand-start: #5eead4;
+  --brand-end: #14b8a6;
+  --violet: #8b8ff0;
+
+  --sidebar-bg: #0a1730;
+  --sidebar-hover: #142849;
+  --sidebar-border: #1e3354;
+  --sidebar-text: #cbd5e1;
+  --sidebar-hover-text: #ffffff;
+  --sidebar-muted: #6b819f;
+  --sidebar-active-bg: linear-gradient(90deg, rgba(45,212,214,0.22), rgba(45,212,214,0.04));
+  --sidebar-active-text: #2dd4d6;
+  --dot-upcoming: #475f80;
+
+  --hero-bg: linear-gradient(135deg, #0a1730 0%, #0f2347 55%, #0c3a4a 100%);
+  --hero-text: #f8fafc;
+  --hero-muted: #cbd5e1;
+  --hero-border: #1e3354;
+  --hero-shadow: 0 12px 32px rgba(2, 6, 23, 0.35);
+  --panel-bg: #040b18;
+  --panel-border: #1e3354;
+  --telemetry-bg: rgba(13, 27, 51, 0.8);
+  --led-off: #1e3354;
+  --led-off-border: #2e4a73;
+  --dip-bg: #1a2f52;
+  --dip-border: #2e4a73;
+  --dip-text: #9bb0c9;
+  --outline-text: #e2e8f0;
+  --outline-border: #2e4a73;
+  --stamp-bg: #0d1b33;
+  --stamp-text: #e2e8f0;
+  --stamp-border: #2e4a73;
+
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* Header */
+.topbar {
+  height: 60px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  position: relative;
+  z-index: 30;
+}
+.topbar-left, .topbar-right { display: flex; align-items: center; gap: 12px; }
+.brand-mark { display: flex; align-items: center; gap: 10px; }
+.brand-badge {
+  background: linear-gradient(135deg, var(--brand-start), var(--brand-end));
+  color: var(--accent-ink);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  padding: 6px 9px;
+  border-radius: 8px;
+}
+.brand-title { font-weight: 700; font-size: 14px; }
+.brand-sub { font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); }
+.muted { color: var(--text-muted); font-weight: 500; }
+
+.palette-picker {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-alt);
+}
+.palette-picker select {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.palette-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.search-pill {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface-alt); border: 1px solid var(--border);
+  color: var(--text-muted); padding: 6px 12px; border-radius: 8px;
+  font-size: 13px; cursor: pointer; transition: 0.2s;
+}
+.search-pill:hover { border-color: var(--accent); color: var(--text); }
+.search-pill kbd {
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 1px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 11px;
+}
+.review-pill {
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+  font-family: var(--font-mono);
+}
+.icon-btn {
+  background: var(--surface-alt); border: 1px solid var(--border);
+  color: var(--text); width: 34px; height: 34px; border-radius: 8px;
+  cursor: pointer; display: grid; place-items: center; transition: 0.2s;
+}
+.icon-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+.mobile-only { display: none; }
+
+/* App Shell */
+.app-shell { display: flex; height: calc(100vh - 60px); }
+
+/* Sidebar */
+.sidebar {
+  width: 280px; min-width: 280px;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  display: flex; flex-direction: column;
+  border-right: 1px solid var(--sidebar-border);
+  transition: transform 0.25s ease;
+}
+.sidebar-header {
+  padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid var(--sidebar-border);
+}
+.sidebar-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--sidebar-muted); }
+.sidebar-progress-chip {
+  font-size: 11px; font-family: var(--font-mono); color: var(--accent);
+  background: var(--accent-soft); padding: 2px 8px; border-radius: 999px;
+}
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 10px 10px 20px; }
+.sidebar-nav::-webkit-scrollbar { width: 5px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: var(--sidebar-border); border-radius: 4px; }
+
+.nav-group-title {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--sidebar-muted); padding: 14px 10px 6px; font-weight: 700;
+}
+.nav-item {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 8px 10px; margin-bottom: 2px; border-radius: 8px;
+  border: none; background: transparent; color: var(--sidebar-text);
+  font-size: 13px; text-align: left; cursor: pointer; transition: 0.18s;
+}
+.nav-item:hover { background: var(--sidebar-hover); color: var(--sidebar-hover-text); }
+.nav-item.active {
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-active-text); font-weight: 600; border-left: 3px solid var(--accent);
+}
+.nav-item-left { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+.nav-num { font-family: var(--font-mono); font-size: 11px; color: var(--sidebar-muted); min-width: 20px; }
+.nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.status-done { background: var(--emerald); box-shadow: 0 0 8px rgba(16,185,129,0.6); }
+.status-active { background: var(--accent); animation: pulseDot 1.6s infinite; }
+.status-upcoming { background: var(--dot-upcoming); }
+
+.sidebar-footer {
+  padding: 12px 16px; border-top: 1px solid var(--sidebar-border);
+  font-family: var(--font-mono); font-size: 11px; color: var(--sidebar-muted);
+}
+.site-code { color: var(--sidebar-text); font-weight: 600; }
+
+/* Main Content */
+.main-content {
+  flex: 1; overflow-y: auto; padding: 28px 32px 60px; scroll-behavior: smooth;
+  background-color: var(--bg);
+}
+.page-wrap { max-width: 1120px; margin: 0 auto; animation: fadeSlideUp 0.35s ease; }
+
+/* Page Header & Date Stamp */
+.page-head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  flex-wrap: wrap; gap: 12px; margin-bottom: 24px;
+}
+.page-kicker {
+  font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.page-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-top: 2px; }
+.page-sub { color: var(--text-muted); font-size: 14px; margin-top: 4px; max-width: 720px; }
+.date-stamp {
+  background: var(--stamp-bg); color: var(--stamp-text); border: 1px solid var(--stamp-border);
+  padding: 6px 12px; border-radius: 8px; font-family: var(--font-mono); font-size: 12px;
+}
+
+/* Hero Banner */
+.hero-card {
+  background: var(--hero-bg); color: var(--hero-text); border-radius: 16px;
+  padding: 28px; margin-bottom: 24px; position: relative; overflow: hidden;
+  border: 1px solid var(--hero-border); box-shadow: var(--hero-shadow);
+}
+.hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; align-items: center; }
+.hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.hero-badge {
+  background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);
+  padding: 4px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+}
+.hero-card h1 { font-size: 32px; font-weight: 800; line-height: 1.15; margin-bottom: 10px; color: var(--hero-text); }
+.hero-card p { color: var(--hero-muted); font-size: 14px; margin-bottom: 18px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Buttons */
+.btn {
+  padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  border: 1px solid transparent; cursor: pointer; transition: 0.2s; font-family: var(--font-sans);
+}
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.btn-outline { background: transparent; color: var(--outline-text); border-color: var(--outline-border); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-subtle { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+.btn-subtle:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Live Locker Telemetry Box inside Hero */
+.telemetry-box {
+  background: var(--telemetry-bg); border: 1px solid var(--panel-border);
+  border-radius: 12px; padding: 18px; backdrop-filter: blur(8px);
+  box-shadow: 0 10px 28px rgba(91, 95, 199, 0.10);
+}
+.telemetry-top {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+}
+.padlock-readout {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;
+}
+.padlock-state { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-weight: 700; font-size: 14px; }
+.led-bank { display: flex; gap: 10px; }
+.led-item { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9px; font-family: var(--font-mono); color: var(--text-muted); }
+.led { width: 14px; height: 14px; border-radius: 50%; background: var(--led-off); border: 1px solid var(--led-off-border); transition: 0.25s; }
+.led.green-on { background: #10b981; box-shadow: 0 0 14px #10b981; }
+.led.red-on { background: #ef4444; box-shadow: 0 0 14px #ef4444; }
+.led.yellow-on { background: #f59e0b; box-shadow: 0 0 14px #f59e0b; }
+
+.dip-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.dip-btn {
+  flex: 1; background: var(--dip-bg); border: 1px solid var(--dip-border); color: var(--dip-text);
+  padding: 8px 4px; border-radius: 8px; cursor: pointer; font-family: var(--font-mono);
+  font-weight: 700; font-size: 13px; transition: 0.18s; text-align: center;
+}
+.dip-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.dip-btn span { display: block; font-size: 10px; font-weight: 500; opacity: 0.7; }
+
+/* Cards & Grids */
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 22px; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+  transition: transform 0.2s, border-color 0.2s; margin-bottom: 20px;
+}
+.grid-4 .card, .grid-3 .card, .grid-2 .card { margin-bottom: 0; }
+.card-hover:hover { transform: translateY(-2px); border-color: var(--accent); }
+.card-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+.kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.kpi-val { font-size: 24px; font-weight: 800; font-family: var(--font-mono); margin: 4px 0; color: var(--accent); }
+.kpi-sub { font-size: 12px; color: var(--text-muted); }
+
+/* 16-Step Progress Strip */
+.step-strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-top: 12px; }
+.step-pill {
+  padding: 8px 6px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface-alt); text-align: center; cursor: pointer; transition: 0.2s;
+  font-family: var(--font-mono); font-size: 11px; color: var(--text);
+}
+.step-pill:hover { border-color: var(--accent); transform: translateY(-2px); }
+.step-pill.done { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.45); color: var(--emerald); font-weight: 700; }
+.step-pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+
+/* Simulator Canvas */
+.sim-canvas-wrap {
+  background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 12px;
+  padding: 14px; margin-top: 12px;
+}
+#spiCanvas { width: 100%; height: 240px; display: block; border-radius: 6px; }
+.sim-controls {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 10px; margin-top: 12px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);
+}
+.sim-lab-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.sim-lab-settings label { display: grid; gap: 7px; font-size: 13px; font-weight: 700; }
+.sim-lab-settings select {
+  width: 100%; padding: 9px 10px; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--surface-alt); color: var(--text); font: inherit;
+}
+.sim-speed-control input { width: 100%; accent-color: var(--accent); }
+.sim-speed-control span { color: var(--text-muted); font: 11px var(--font-mono); }
+.sim-lab-hint { color: var(--text-muted); font-size: 13px; margin-top: 14px; }
+.sim-test-vectors { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sim-lab-telemetry { margin-top: 16px; }
+.sim-lab-actions { align-items: stretch; }
+.sim-lab-actions .btn { flex: 1; }
+
+.project-photo-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.project-photo-note { margin: 10px 0 14px; color: var(--text-muted); font-size: 12.5px; }
+.project-photo-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.project-photo {
+  min-width: 0; overflow: hidden; border: 1px solid var(--border);
+  border-radius: 10px; background: var(--surface-alt);
+}
+.project-photo img {
+  width: 100%; aspect-ratio: 4 / 3; display: block; object-fit: cover;
+  background: var(--surface); cursor: zoom-in;
+}
+.project-photo figcaption { display: grid; gap: 8px; padding: 10px; }
+.project-photo figcaption span { overflow-wrap: anywhere; font-size: 12px; }
+.project-photo figcaption .btn { justify-self: start; padding: 5px 9px; font-size: 11px; }
+.project-photo-empty { grid-column: 1 / -1; padding: 22px; color: var(--text-muted); text-align: center; }
+
+/* Badges & Pills */
+.badge {
+  display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; font-family: var(--font-mono); text-transform: uppercase;
+}
+.b-green { background: rgba(16,185,129,0.14); color: var(--emerald); }
+.b-blue { background: var(--accent-soft); color: var(--accent); }
+.b-amber { background: rgba(245,158,11,0.16); color: var(--amber); }
+.b-red { background: rgba(239,68,68,0.14); color: var(--rose); }
+.b-purple { background: rgba(91,95,199,0.12); color: var(--violet); }
+.b-slate { background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); background: var(--surface-alt); font-weight: 700; }
+tr:hover td { background: var(--surface-alt); }
+.mono { font-family: var(--font-mono); }
+
+/* Code Viewer */
+.code-box {
+  background: var(--code-bg); color: #e2e8f0; border-radius: 10px; border: 1px solid var(--code-border);
+  overflow: hidden; margin-top: 10px;
+}
+.code-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 14px; background: var(--code-head); border-bottom: 1px solid var(--code-border);
+  font-family: var(--font-mono); font-size: 12px; color: #9bb0c9;
+}
+.code-box pre {
+  padding: 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55;
+}
+
+/* Interactive SVG Architecture Diagram */
+.arch-svg { width: 100%; height: auto; display: block; }
+.spi-flow {
+  stroke-dasharray: 8 6;
+  animation: packetFlow 1.4s linear infinite;
+}
+.arch-node { cursor: pointer; transition: opacity 0.2s; }
+.arch-node:hover { opacity: 0.9; filter: drop-shadow(0 0 8px var(--accent)); }
+
+/* Coverage Bar */
+.bar-row { margin-bottom: 10px; }
+.bar-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+.bar-track { height: 8px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--indigo)); border-radius: 999px; transition: width 0.6s ease; }
+
+/* Detailed calculations */
+.calc-formula {
+  font-size: 14px; margin-bottom: 10px; padding: 10px 12px;
+  border-radius: 8px; background: var(--accent-soft); color: var(--accent);
+}
+.calc-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 10px; }
+.calc-steps { display: grid; gap: 7px; }
+.calc-steps div { display: flex; align-items: flex-start; gap: 9px; }
+.calc-steps div > span {
+  width: 24px; height: 24px; flex: 0 0 24px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+  font-family: var(--font-mono); font-size: 11px; font-weight: 800;
+}
+.calc-steps p { font-size: 13px; padding-top: 2px; }
+.calc-result {
+  margin-top: 12px; padding: 10px 12px; border-left: 3px solid var(--accent);
+  background: var(--surface-alt); color: var(--text-muted); font-size: 12.5px;
+}
+.calc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.calc-block {
+  padding: 14px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+.calc-block strong { display: block; margin-bottom: 8px; }
+.calc-block p { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+
+/* Foundation integration tree */
+.foundation-tree { max-width: 920px; margin: 18px auto 4px; }
+.tree-root {
+  width: min(320px, 82%); margin: 0 auto; display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border-radius: 12px; background: linear-gradient(135deg, var(--brand-start), var(--brand-end));
+  color: var(--accent-ink); box-shadow: 0 10px 24px var(--accent-soft);
+}
+.tree-root-icon {
+  width: 38px; height: 38px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--accent-ink); color: var(--accent); font-family: var(--font-mono);
+  font-weight: 800;
+}
+.tree-root small { display: block; margin-top: 2px; opacity: 0.75; }
+.tree-trunk { width: 2px; height: 28px; margin: 0 auto; background: var(--accent); }
+.foundation-branches {
+  position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+  border-top: 2px solid var(--accent); padding-top: 22px;
+}
+.foundation-node {
+  position: relative; min-height: 126px; padding: 14px 10px 12px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface-alt);
+  text-align: center;
+}
+.foundation-node strong { display: block; min-height: 38px; font-size: 13px; line-height: 1.25; }
+.foundation-node small { display: block; min-height: 52px; margin-top: 7px; color: var(--text-muted); font-size: 11.5px; line-height: 1.35; }
+.node-connector {
+  position: absolute; width: 2px; height: 22px; left: 50%; top: -22px;
+  background: var(--accent); transform: translateX(-50%);
+}
+.importance {
+  display: inline-block; margin-bottom: 7px; padding: 2px 7px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+  font-family: var(--font-mono); font-size: 9px; font-weight: 800;
+}
+.importance-core { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.importance-high { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.node-count { display: block; margin-top: 5px; color: var(--emerald); font-family: var(--font-mono); font-size: 10px; }
+.freeze-date-field { display: grid; justify-items: start; gap: 6px; margin-top: 16px; }
+.freeze-date-field label { font-size: 13px; font-weight: 700; }
+.freeze-date-field input {
+  min-width: 190px; padding: 8px 10px; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--surface-alt); color: var(--text);
+  font: inherit;
+}
+.freeze-date-field span { color: var(--text-muted); font-size: 11.5px; }
+
+/* Scaffold Placeholder for Upcoming Reviews */
+.scaffold-box {
+  border: 2px dashed var(--border); border-radius: var(--radius);
+  padding: 36px 24px; text-align: center; background: var(--surface-alt); color: var(--text-muted);
+}
+
+/* Modal & Lightbox */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(20, 40, 75, 0.55);
+  display: grid; place-items: center; z-index: 100; backdrop-filter: blur(4px);
+}
+.hidden { display: none !important; }
+.cmd-box {
+  width: min(560px, 92vw); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(20, 40, 75, 0.25);
+}
+.cmd-input-row { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.cmd-input-row input {
+  flex: 1; border: none; background: transparent; color: var(--text);
+  font-size: 15px; outline: none;
+}
+.cmd-results { max-height: 340px; overflow-y: auto; padding: 8px; }
+.cmd-item {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 12px; border: none; background: transparent; color: var(--text);
+  border-radius: 8px; cursor: pointer; text-align: left; font-size: 13px;
+}
+.cmd-item:hover { background: var(--accent-soft); color: var(--accent); }
+
+.lightbox-inner { position: relative; max-width: 90vw; max-height: 88vh; text-align: center; color: #fff; }
+.lightbox-inner img { max-width: 100%; max-height: 78vh; border-radius: 10px; border: 1px solid var(--code-border); }
+.lightbox-close {
+  position: absolute; top: -14px; right: -14px; width: 34px; height: 34px;
+  border-radius: 50%; border: none; background: var(--kle-red); color: #fff; cursor: pointer; font-weight: 700;
+}
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 20px; right: 20px; background: #14284b; color: #f8fafc;
+  padding: 10px 16px; border-radius: 8px; font-size: 13px; border: 1px solid #0f8b8d;
+  opacity: 0; transform: translateY(12px); pointer-events: none; transition: 0.25s; z-index: 120;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Animations */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.6; }
+}
+@keyframes packetFlow {
+  to { stroke-dashoffset: -28; }
+}
+@keyframes pcbTraceDrift {
+  to { background-position: 18px 12px, -14px 10px, 12px -8px, -10px 14px; }
+}
+@keyframes signalPulseFlow {
+  to { background-position: 90px 0, -90px 0, 0 60px; }
+}
+@keyframes binaryStreamDrift {
+  to { background-position: 0 60px, 27px 90px, 0 60px, 0 60px; }
+}
+@keyframes chipGridDrift {
+  to { background-position: 84px 76px, 84px 76px, 84px 76px; }
+}
+
+/* Electronics backdrops on a white page, chosen by each page's content */
+@supports selector(#mainContent:has(.hero-card)) {
+  #mainContent:has(.hero-card) {
+    background-image:
+      radial-gradient(circle at 20px 18px, color-mix(in srgb, var(--accent) 30%, transparent) 0 2.5px, transparent 3.5px),
+      radial-gradient(circle at 78px 68px, color-mix(in srgb, var(--accent) 24%, transparent) 0 2px, transparent 3px),
+      linear-gradient(90deg, transparent 18px, color-mix(in srgb, var(--accent) 8%, transparent) 19px 20px, transparent 21px),
+      linear-gradient(0deg, transparent 18px, color-mix(in srgb, var(--accent) 8%, transparent) 19px 20px, transparent 21px);
+    background-size: 120px 100px;
+    background-repeat: repeat;
+    animation: pcbTraceDrift 8s ease-in-out infinite alternate;
+  }
+
+  #mainContent:has(.sim-lab-settings) {
+    background-image:
+      radial-gradient(circle at 10px 50%, color-mix(in srgb, var(--accent) 32%, transparent) 0 2.5px, transparent 3.5px),
+      linear-gradient(90deg, transparent 0 6px, color-mix(in srgb, var(--accent) 12%, transparent) 7px 12px, transparent 18px),
+      linear-gradient(0deg, transparent 49.5%, color-mix(in srgb, var(--accent) 8%, transparent) 50% 50.5%, transparent 51%);
+    background-size: 180px 120px;
+    background-repeat: repeat;
+    animation: signalPulseFlow 5s ease-in-out infinite alternate;
+  }
+
+  #mainContent:has(.foundation-tree) {
+    background-image:
+      radial-gradient(circle at 5px 8px, color-mix(in srgb, var(--accent) 24%, transparent) 0 2px, transparent 3px),
+      radial-gradient(circle at 15px 34px, color-mix(in srgb, var(--accent) 18%, transparent) 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 42px 50px, color-mix(in srgb, var(--accent) 20%, transparent) 0 2px, transparent 3px),
+      linear-gradient(90deg, transparent 18px, color-mix(in srgb, var(--accent) 9%, transparent) 19px 20px, transparent 21px);
+    background-size: 54px 60px;
+    background-position: 0 0, 27px 30px, 0 0, 0 0;
+    background-repeat: repeat;
+    animation: binaryStreamDrift 7s linear infinite;
+  }
+
+  #mainContent:has(.arch-svg) {
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--accent) 10%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--accent) 10%, transparent) 1px, transparent 1px),
+      radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent) 0 2px, transparent 3px);
+    background-size: 84px 76px;
+    background-repeat: repeat;
+    animation: chipGridDrift 5s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mainContent:has(.hero-card),
+  #mainContent:has(.sim-lab-settings),
+  #mainContent:has(.foundation-tree),
+  #mainContent:has(.arch-svg) {
+    animation: none !important;
+  }
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .mobile-only { display: grid; }
+  .search-pill span { display: none; }
+  .palette-picker select { max-width: 94px; }
+  .palette-picker { margin-left: 0; }
+  .sidebar { position: fixed; top: 60px; bottom: 0; left: 0; z-index: 40; transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .hero-grid, .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  .calc-grid { grid-template-columns: 1fr; }
+  .project-photo-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foundation-branches { grid-template-columns: repeat(2, 1fr); border-top: 0; padding-top: 0; gap: 14px; }
+  .foundation-node { min-height: 118px; }
+  .node-connector { display: none; }
+  .step-strip { grid-template-columns: repeat(4, 1fr); }
+  .main-content { padding: 18px 16px 48px; }
+}
+@media (max-width: 560px) {
+  .sim-lab-settings { grid-template-columns: 1fr; }
+  .project-photo-gallery { grid-template-columns: 1fr; }
+  .sim-lab-actions { flex-direction: column; }
+}
+  </style>
+</head>
+<body>
+  <!-- Top Institutional Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn mobile-only" aria-label="Toggle Sidebar">☰</button>
+      <div class="brand-mark">
+        <span class="brand-badge">KLE</span>
+        <div class="brand-text">
+          <div class="brand-title">KLE Technological University <span class="muted">· EE-VDT</span></div>
+          <div class="brand-sub">SPI-Based 2-Bit Digital Locker · Team 13</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button id="searchTrigger" class="search-pill" title="Quick Search (Ctrl+K)">
+        <span>Search pages, FRs, decisions…</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+      <label class="palette-picker" title="Choose a colour combination">
+        <span class="palette-dot" id="paletteDot"></span>
+        <select id="paletteSelect" aria-label="Full page colour theme">
+          <option value="yellow">Yellow · Ink</option>
+          <option value="blue">Blue · Slate</option>
+          <option value="emerald">Emerald · Forest</option>
+          <option value="violet">Violet · Midnight</option>
+          <option value="coral">Coral · Charcoal</option>
+          <option value="cyan">Cyan · Navy</option>
+          <option value="red">Red · Black &amp; White</option>
+          <option value="pink">Pink · Charcoal</option>
+          <option value="mono">Black · White</option>
+          <option value="magenta">Magenta · White</option>
+          <option value="orange">Orange · Graphite</option>
+          <option value="lime">Lime · Slate</option>
+        </select>
+      </label>
+      <span class="review-pill" id="activeReviewPill">Review 2 · Active</span>
+      <button id="themeToggle" class="icon-btn" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">🌙</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Shell -->
+  <div class="app-shell">
+    <!-- Persistent Dark-Slate Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-label">PORTFOLIO NAVIGATION</span>
+        <span class="sidebar-progress-chip" id="sidebarProgressChip">10 / 16 Active</span>
+      </div>
+      <nav id="sidebarNav" class="sidebar-nav"></nav>
+      <div class="sidebar-footer">
+        <div class="site-code">vdt-mp-2026-SPI-team13</div>
+        <div class="site-note">6 ICs · Logisim · Breadboard</div>
+      </div>
+    </aside>
+
+    <!-- Dynamic Page Content -->
+    <main class="main-content" id="mainContent" tabindex="-1"></main>
+  </div>
+
+  <!-- Ctrl+K Quick Command Palette Modal -->
+  <div id="cmdModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="cmd-box">
+      <div class="cmd-input-row">
+        <span class="cmd-icon">⌘</span>
+        <input type="text" id="cmdInput" placeholder="Jump to any page, FR, decision card, or risk..." autocomplete="off" />
+        <button id="cmdClose" class="icon-btn">✕</button>
+      </div>
+      <div id="cmdResults" class="cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal for Schematics & Waveforms -->
+  <div id="lightbox" class="modal-backdrop hidden">
+    <div class="lightbox-inner">
+      <button id="lightboxClose" class="lightbox-close">✕</button>
+      <img id="lightboxImg" src="" alt="Enlarged figure" />
+      <p id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+window.PORTFOLIO_DATA = {
+  meta: {
+    projectTitle: "SPI-Based 2-Bit Digital Locker",
+    subtitle: "A Discrete-IC Digital Access Control System (Logisim-evolution + Breadboard)",
+    department: "School of EEE · Department of Electronics Engineering (VLSI Design & Technology)",
+    teamId: "Team 13",
+    siteCode: "vdt-mp-2026-SPI-team13",
+    mentor: "Urja Ma'am · Pratiksha Ma'am · Suraj Sir",
+    activeReview: "Review 2 · Concept Selection",
+    lastUpdated: "18 Nov 2026",
+    storedPasscode: "10",
+    intro:
+      "The SPI-Based 2-Bit Digital Locker is a digital access control system built from six standard ICs (NE555, 74163, 74165, 74595, 7485 and 7432). A 2-bit access code (4 possible codes) is entered on a DIP switch, sent serially in the style of SPI, received by a serial-in parallel-out register, and compared with a stored code by a magnitude comparator. A green LED shows UNLOCKED and a red LED shows LOCKED. The design is verified in Logisim-evolution simulation and on a breadboard.",
+    problemStatement:
+      "Conventional mechanical locks and standalone parallel-wired keypads suffer from physical key duplication, exposed wiring, and a high wire count when the user entry unit is separated from the lock unit. A simple, low-wire-count hardware access circuit is needed that sends a short credential serially between two stages, checks it against a stored code, and gives clear visual feedback.",
+    needStatement:
+      "Design and validate a low-wire-count, synchronous digital access verification circuit built from standard ICs that transfers a 2-bit user credential serially from an input stage to a lock stage, compares it against a stored reference code, and drives unambiguous UNLOCKED (green) and LOCKED (red) indicators in Logisim-evolution simulation and on a breadboard.",
+    objectives: [
+      "Design and implement a 2-bit digital locker using an SPI-style serial transfer built from discrete ICs.",
+      "Generate a stable clock with an NE555 astable timer and sequence the transfer with a 74163 synchronous counter.",
+      "Load the 2-bit code into a 74165 parallel-in serial-out register and shift it serially into a 74595 serial-in parallel-out register.",
+      "Compare the received 2-bit code against the stored code using a 7485 4-bit magnitude comparator.",
+      "Grant access (Green LED) when the codes match (A = B) and deny access (Red LED) otherwise, using a 7432 OR gate to combine A > B and A < B.",
+      "Verify system functionality through Logisim-evolution simulation and a breadboard prototype.",
+      "Apply digital logic design and serial timing concepts to practical electronic security hardware."
+    ]
+  },
+
+  pages: [
+    { id: "home", num: "00", group: "core", title: "Project Overview", step: "Home", status: "done", due: "Review 1", dateStamp: "18 Nov 2026" },
+    { id: "team", num: "01", group: "core", title: "Team and Roles", step: "Roles", status: "done", due: "Review 1", dateStamp: "18 Nov 2026" },
+    { id: "problem", num: "02", group: "core", title: "Problem and Need", step: "Step 01", status: "done", due: "Review 1", dateStamp: "18 Nov 2026" },
+    { id: "concepts", num: "03", group: "core", title: "Concept Choices", step: "Step 02", status: "active", due: "Review 2", dateStamp: "18 Nov 2026" },
+    { id: "frs", num: "04", group: "core", title: "Functional Requirements", step: "Step 03", status: "active", due: "Review 3", dateStamp: "18 Nov 2026" },
+    { id: "architecture", num: "05", group: "core", title: "Architecture & Subsystems", step: "Steps 04–05", status: "active", due: "Review 3", dateStamp: "18 Nov 2026" },
+    { id: "calculations", num: "06", group: "core", title: "Design & Calculations", step: "Steps 06–09", status: "upcoming", due: "Review 4", dateStamp: "Pending R4" },
+    { id: "integration", num: "07", group: "core", title: "Foundation Integration Map", step: "Steps 03–13", status: "active", due: "Review 3", dateStamp: "18 Nov 2026" },
+    { id: "verification", num: "08", group: "core", title: "Build & Verification", step: "Steps 10–12", status: "active", due: "Review 5", dateStamp: "18 Nov 2026" },
+    { id: "validation", num: "09", group: "core", title: "Predicted vs Measured", step: "Step 13", status: "upcoming", due: "Final Review", dateStamp: "Pending Final" },
+    { id: "failures", num: "10", group: "core", title: "Failures and Fixes", step: "Steps 11–14", status: "upcoming", due: "Review 5", dateStamp: "Pending R5" },
+    { id: "notebook", num: "11", group: "ongoing", title: "Engineering Notebook", step: "Weekly", status: "done", due: "Weekly", dateStamp: "18 Nov 2026" },
+    { id: "reviews", num: "12", group: "ongoing", title: "Review Record", step: "Feedback", status: "done", due: "Each Review", dateStamp: "18 Nov 2026" },
+    { id: "reflections", num: "13", group: "ongoing", title: "Reflections & Forward Links", step: "Step 15", status: "upcoming", due: "Final Review", dateStamp: "Pending Final" },
+    { id: "demo", num: "14", group: "ongoing", title: "Final Demonstration", step: "Step 16", status: "upcoming", due: "Final Review", dateStamp: "Pending Final" },
+    { id: "files", num: "15", group: "ongoing", title: "Project Files & Repo", step: "Archive", status: "done", due: "Final Review", dateStamp: "18 Nov 2026" },
+    { id: "roadmap", num: "R1", group: "resources", title: "Review Roadmap", step: "Rubric", status: "done", due: "All Reviews", dateStamp: "18 Nov 2026" },
+    { id: "evidence", num: "R2", group: "resources", title: "Evidence & Acceptance", step: "Checklist", status: "done", due: "All Reviews", dateStamp: "18 Nov 2026" },
+    { id: "risks", num: "R3", group: "resources", title: "Risks & Decisions", step: "Proactive", status: "done", due: "Ongoing", dateStamp: "18 Nov 2026" },
+    { id: "simLab", num: "R4", group: "resources", title: "Interactive Simulator Lab", step: "Interactive Demo", status: "active", due: "Explore", dateStamp: "Live Simulation" }
+  ],
+
+  steps16: [
+    { n: "01", label: "Need", page: "problem", state: "done" },
+    { n: "02", label: "Concept", page: "concepts", state: "active" },
+    { n: "03", label: "FRs", page: "frs", state: "active" },
+    { n: "04", label: "Arch", page: "architecture", state: "active" },
+    { n: "05", label: "Subsys", page: "architecture", state: "active" },
+    { n: "06", label: "Calc", page: "calculations", state: "upcoming" },
+    { n: "07", label: "Comp", page: "calculations", state: "upcoming" },
+    { n: "08", label: "Logisim", page: "verification", state: "active" },
+    { n: "09", label: "BOM", page: "calculations", state: "upcoming" },
+    { n: "10", label: "Sim", page: "verification", state: "active" },
+    { n: "11", label: "Build", page: "verification", state: "upcoming" },
+    { n: "12", label: "Test", page: "verification", state: "upcoming" },
+    { n: "13", label: "Valid", page: "validation", state: "upcoming" },
+    { n: "14", label: "Debug", page: "failures", state: "upcoming" },
+    { n: "15", label: "Reflect", page: "reflections", state: "upcoming" },
+    { n: "16", label: "Demo", page: "demo", state: "upcoming" }
+  ],
+
+  team: [
+    { name: "Pallavi T", usn: "01FE24BEV040", initials: "PT", role: "Clock & Sender Stage (NE555, 74163, 74165)", subsystem: "Clock & Sender Circuit", leadReview: "Review 1", status: "Active" },
+    { name: "Achsah Praisey G", usn: "01FE24BEV003", initials: "AP", role: "Logisim simulation Receiver & Comparator (74595, 7485, 7432)", subsystem: "Receiver & Lock Logic", leadReview: "Review 2", status: "Current Lead" },
+    { name: "Ansiba S", usn: "01FE25BEV702", initials: "AS", role: "Logisim simulation, Breadboard Wiring & Hardware Testing", subsystem: "Breadboard, LEDs & Interconnect", leadReview: "Review 3", status: "Active" },
+    { name: "Mohan Reddy", usn: "01FE24BEV035", initials: "MR", photo: "MR-wide.jpg", role: "Logisim Simulation, Timing & Portfolio", subsystem: "Verification & System Integration", leadReview: "Review 4–Final", status: "Active" }
+  ],
+
+  designInputs: [
+    { param: "Credential Width", value: "2-bit binary (4 combinations)", source: "Design Specification" },
+    { param: "Serial Link", value: "SPI-style: serial data + shared clock + load/latch", source: "Design Specification" },
+    { param: "Implementation", value: "Six discrete ICs on a breadboard, simulated in Logisim-evolution", source: "Lab Hardware" },
+    { param: "Logic Supply", value: "5 V supply, common ground for all ICs", source: "Datasheet" },
+    { param: "Code Entry", value: "Two 4-way DIP switches: SW1 = entered code, SW2 = stored code (2 of 4 switches used)", source: "Purchase Invoice #755" },
+    { param: "Status Indicators", value: "Green (Unlocked) and Red (Locked)", source: "User Requirement" },
+    { param: "Clock", value: "NE555 astable, slow enough (a few Hz) to see every shift on the LEDs", source: "Assumed / Calculated" }
+  ],
+
+  backgroundStudy: [
+    { title: "74165 PISO and 74595 SIPO Shift Registers", type: "Datasheet", takeaway: "The 74165 loads parallel inputs and shifts them out serially on clock pulses; the 74595 collects a serial stream back into parallel outputs. Together they form a serial link between two stages, and both are 8-bit parts, so the same wiring could carry wider codes." },
+    { title: "NE555 Astable Timer", type: "Datasheet", takeaway: "Two resistors and one capacitor set the output frequency, f ≈ 1.44 / ((R1 + 2·R2)·C). Larger capacitor values give a slow clock so every shift is visible on LEDs." },
+    { title: "74163 Synchronous 4-Bit Counter", type: "Datasheet", takeaway: "All flip-flops change on the same clock edge, so decoded count states are glitch-free and can mark exactly when the 2 bits have been sent." },
+    { title: "7485 4-Bit Magnitude Comparator", type: "Datasheet", takeaway: "Compares two 4-bit words and gives A > B, A = B and A < B outputs. For a 2-bit code the unused inputs must be tied to a fixed level, and the cascade inputs must be set correctly for single-chip use." }
+  ],
+
+  concepts: [
+    {
+      name: "Concept A: Serial (SPI-style) Link with 74165 → 74595 and 7485 Comparator",
+      badge: "CHOSEN",
+      badgeClass: "b-green",
+      summary: "The 2-bit code from SW1 is loaded into a 74165, shifted serially with the NE555/74163 clock into a 74595, and compared with the stored code on SW2 by a 7485. Green LED on A = B, red LED otherwise.",
+      pros: "Few wires between stages, scales to wider codes, shared clock keeps timing simple, and every step can be seen on LEDs and in Logisim.",
+      cons: "Needs more ICs than a direct comparison, and the clock and counter must be sequenced correctly."
+    },
+    {
+      name: "Concept B: Direct Parallel Comparison",
+      badge: "REJECTED",
+      badgeClass: "b-red",
+      summary: "Wires SW1 straight into the 7485 comparator next to the stored code with no serial stage.",
+      pros: "Simplest circuit, fewest ICs, no timing or clock needed.",
+      cons: "Wire count grows with every extra bit, and it does not demonstrate serial communication, which is the theme of this project."
+    },
+    {
+      name: "Concept C: UART-style Asynchronous Serial",
+      badge: "REJECTED",
+      badgeClass: "b-amber",
+      summary: "Sends the code with start and stop bits and a baud-rate clock on each side, without a shared clock.",
+      pros: "Only one data wire between stages.",
+      cons: "Needs framing logic and matched baud clocks on both sides, which means many more ICs than a breadboard project should use."
+    }
+  ],
+
+  pughCriteria: [
+    { criterion: "Wire-Count Scalability (wider codes)", weight: 5, a: 1, b: -1, c: 1 },
+    { criterion: "Timing Determinism (Shared Clock)", weight: 5, a: 1, b: 1, c: -1 },
+    { criterion: "IC Count & Breadboard Simplicity", weight: 4, a: 0, b: 1, c: -1 },
+    { criterion: "Demonstrates Serial Communication (Project Theme)", weight: 4, a: 1, b: -1, c: 1 },
+    { criterion: "Ease of Debugging with LEDs / Logisim", weight: 3, a: 1, b: 0, c: 0 }
+  ],
+
+  frs: [
+    { id: "FR1", desc: "The 74165 shall load the 2-bit code from SW1 and shift it out serially, one bit per clock pulse, so the full code is sent in 2 clock pulses.", target: "2 clock pulses", method: "Logisim Waveform + Breadboard LED Check", source: "Design Spec", status: "Draft" },
+    { id: "FR2", desc: "The 74595 shall receive the serial stream and present the same 2-bit code on its outputs, with zero bit errors across 20 consecutive transfers.", target: "0 bit errors / 20 transfers", method: "Logisim Simulation + Breadboard Repeat Test", source: "Design Spec", status: "Draft" },
+    { id: "FR3", desc: "The 7485 shall compare the received code with the stored code on SW2 and light the Green LED only when A = B; for every other code the Red LED stays on.", target: "100% truth-table match (4/4 codes)", method: "Exhaustive 2-Bit Test (all 4 codes)", source: "User Need", status: "Draft" },
+    { id: "FR4", desc: "The NE555 clock and the 74163 counter shall limit each attempt to exactly 2 clock pulses at a slow, stable rate.", target: "Exactly 2 bits per attempt", method: "Logisim Waveform + Breadboard LED Check", source: "Architecture Spec", status: "Draft" },
+    { id: "FR5", desc: "A reset shall force the circuit into the safe LOCKED state (Red LED ON, Green LED OFF).", target: "Deterministic safe reset", method: "Simulation + Breadboard Test", source: "Safety Requirement", status: "Draft" }
+  ],
+
+  archBlocks: [
+    { id: "input", title: "Code Entry (DIP Switches)", board: "Input", fr: "FR1, FR5", ports: "IN: SW1[1:0] entered code, SW2[1:0] stored code | OUT: parallel code to 74165, stored code to 7485", desc: "Two 4-way DIP switches, with 2 of the 4 switches used on each. SW1 holds the code being entered and SW2 holds the stored code." },
+    { id: "master", title: "Sender Stage (NE555 + 74163 + 74165)", board: "Sender", fr: "FR1, FR4", ports: "NE555: clock out | 74163: counts clock pulses | 74165: parallel in, serial out", desc: "The NE555 generates the clock, the 74163 counts pulses so exactly 2 bits are sent, and the 74165 loads the entered code and shifts it out serially." },
+    { id: "bus", title: "Serial Link (data · clock · load)", board: "Interconnect", fr: "FR1, FR2", ports: "Serial data (74165 → 74595) · Shared clock · Load/Latch · Common GND", desc: "The few wires that carry the code one bit at a time from the sender stage to the receiver stage, in the style of SPI." },
+    { id: "slave", title: "Receiver Stage (74595 + 7485)", board: "Receiver", fr: "FR2, FR3", ports: "74595: serial in, parallel out | 7485: A = received code, B = stored code | OUT: A>B, A=B, A<B", desc: "The 74595 collects the serial bits back into a 2-bit code and the 7485 compares it with the stored code from SW2." },
+    { id: "compare", title: "Decision & LEDs (7432 + Green / Red)", board: "Output", fr: "FR3, FR5", ports: "IN: A>B, A=B, A<B | OUT: Green LED (A = B), Red LED (A > B OR A < B)", desc: "The Green LED lights when the 7485 reports A = B. A 7432 OR gate combines A > B and A < B to light the Red LED for every wrong code." }
+  ],
+
+  decisions: [
+    {
+      id: "DC-01",
+      title: "Use an NE555 astable timer as the common clock source",
+      options: "NE555 astable vs. manual push-button clock vs. crystal oscillator",
+      fr: "FR1, FR4",
+      course: "Analog Electronic Circuits",
+      concept: "RC timing network and astable oscillation",
+      applied: "f ≈ 1.44 / ((R1 + 2·R2)·C). The purchased 1 µF and 4.7 µF capacitors allow a slow clock of a few Hz, so every shift can be seen on the LEDs. Final R and C values to be entered after calculation.",
+      meets: "Digital Circuits — synchronous clocking of counters and shift registers",
+      predicted: "Stable slow clock (a few Hz) with a repeatable period",
+      measured: "Pending Step 13 breadboard measurement",
+      learning: "Pending Step 13",
+      level: "Applied"
+    },
+    {
+      id: "DC-02",
+      title: "Sequence the transfer with a 74163 synchronous counter",
+      options: "74163 synchronous counter vs. ripple counter vs. manual control",
+      fr: "FR1, FR4",
+      course: "Digital Circuits",
+      concept: "Synchronous counting without glitches",
+      applied: "All 74163 flip-flops change on the same clock edge, so decoded count states are glitch-free and can mark exactly 2 shifts per attempt.",
+      meets: "Computer Organization — control sequencing of a datapath",
+      predicted: "Exactly 2 clock pulses per attempt in Logisim and on the breadboard",
+      measured: "Pending Step 13",
+      learning: "Pending Step 13",
+      level: "Applied"
+    },
+    {
+      id: "DC-03",
+      title: "Send the code serially with a 74165 → 74595 pair",
+      options: "Parallel wires vs. 74165 → 74595 serial link vs. UART-style serial",
+      fr: "FR1, FR2",
+      course: "Microcontrollers & Interfacing",
+      concept: "Serial data transfer with shift registers",
+      applied: "The 74165 loads the 2 switch bits in parallel and shifts them out; the 74595 collects them back into parallel outputs after 2 clocks. Both are 8-bit parts, so the same link could carry wider codes without extra wires.",
+      meets: "Digital Circuits — parallel-to-serial and serial-to-parallel conversion",
+      predicted: "Received code equals the entered code for all 4 codes",
+      measured: "Pending Step 13",
+      learning: "Pending Step 13",
+      level: "Applied"
+    },
+    {
+      id: "DC-04",
+      title: "Compare with a 7485 and drive the Red LED through a 7432 OR gate",
+      options: "7485 A = B output only vs. 7485 plus 7432 OR gate for the wrong-code signal",
+      fr: "FR3",
+      course: "Digital Circuits",
+      concept: "Magnitude comparison and combinational logic",
+      applied: "The 7485 gives A > B, A = B and A < B. The Green LED follows A = B, and the Red LED follows (A > B) OR (A < B) through the 7432. Unused comparator inputs are tied low for a 2-bit code.",
+      meets: "Digital Circuits — mutually exclusive combinational output decoding",
+      predicted: "Green only for the stored code, Red for the other 3 codes",
+      measured: "Pending Step 13",
+      learning: "Pending Step 13",
+      level: "Named"
+    }
+  ],
+
+  foundationCourses: [
+    "Digital Circuits",
+    "Digital System Design (Verilog)",
+    "Computer Organization",
+    "Analog Electronic Circuits",
+    "Microcontrollers & Interfacing"
+  ],
+
+  verilogTabs: [
+    {
+      id: "wiring",
+      label: "IC Roles & Wiring Notes",
+      desc: "What each IC does in the circuit, with wiring notes for a 2-bit code",
+      code: `IC ROLES (2-bit code, 5 V logic)
+
+NE555   astable timer   : generates the common clock
+74163   4-bit counter   : counts clock pulses, marks when 2 bits have been sent
+74165   PISO register   : loads SW1 (entered code) and shifts it out serially
+74595   SIPO register   : receives the serial bits, holds the received code
+7485    comparator      : compares received code (A) with SW2 stored code (B)
+7432    OR gate         : Red LED = (A > B) OR (A < B)
+LEDs                    : Green = A = B (UNLOCKED), Red = otherwise (LOCKED)
+
+WIRING NOTES
+- Use only 2 of the 4 switches on SW1 and SW2.
+- Tie every unused IC input to GND or +5 V (never leave inputs floating).
+- 7485: tie unused inputs A2, A3, B2, B3 low. For single-chip use set the
+  cascade input I(A=B) high and I(A>B), I(A<B) low.
+- All ICs share +5 V and a common GND.
+- Final pin-by-pin wiring table: copy from the Logisim-evolution circuit.`
+    },
+    {
+      id: "truth",
+      label: "Truth Table",
+      desc: "All 4 possible codes checked against the stored code 10",
+      code: `Stored code (SW2) = 10
+
+Entered  Received   A>B  A=B  A<B   Green  Red
+(SW1)    (74595)
+  00        00       0    0    1     OFF    ON
+  01        01       0    0    1     OFF    ON
+  10        10       0    1    0     ON     OFF   <- UNLOCKED
+  11        11       1    0    0     OFF    ON
+
+Red LED = (A>B) OR (A<B)   [7432 OR gate]
+Green LED = (A=B)`
+    },
+    {
+      id: "test",
+      label: "Test Procedure",
+      desc: "How to verify the circuit in Logisim-evolution and on the breadboard",
+      code: `1. Set SW2 (stored code) = 10.
+2. Set SW1 (entered code) = 00 and start a transfer (2 clock pulses).
+3. Check the 74595 outputs and the LEDs (expect Red ON, Green OFF).
+4. Repeat for 01, 10 and 11 (expect Green ON only for 10).
+5. Press reset and confirm Red ON, Green OFF.
+6. On the breadboard, repeat each code 5 times (20 transfers) and log any
+   bit error or wrong LED.`
+    }
+  ],
+
+  notebook: [
+    {
+      date: "18 Nov 2026",
+      author: "Mohan Reddy & Team 13",
+      objective: "Finalize the 2-bit SPI locker scope, IC list and interactive portfolio.",
+      decision: "Standardized on a 2-bit credential built from 6 ICs (NE555, 74163, 74165, 74595, 7485, 7432); parts bought on invoice #755 (₹214).",
+      course: "Digital Circuits",
+      learning: "Splitting the circuit into a sender stage and a receiver stage with a serial link keeps debugging modular, one IC at a time.",
+      next: "Complete the Logisim-evolution circuit and run all 4 codes before freezing FR1–FR5 at Review 3."
+    },
+    {
+      date: "11 Nov 2026",
+      author: "Pallavi T & Achsah Praisey G",
+      objective: "Evaluate parallel vs. UART-style vs. SPI-style communication options for the digital locker.",
+      decision: "Selected the SPI-style serial link over direct parallel wiring and UART-style serial using the weighted Pugh matrix.",
+      course: "Computer Organization & Interfacing",
+      learning: "A shared clock removes baud-rate drift between stages and keeps testing simple.",
+      next: "Draw the circuit in Logisim-evolution using the six ICs."
+    }
+  ],
+
+  reviews: [
+    {
+      review: "Review 1 — Theme Approval",
+      date: "10 Nov 2026",
+      observation: "Clarify exact bit-width (4-bit vs 8-bit) consistently across block diagram, objectives, and testbench.",
+      response: "Aligned project specification, objectives, and circuit design to a 2-bit access code (4 variations); wider codes noted as future scope.",
+      where: "Page 02 (Problem & Need) & Page 04 (FR Table)"
+    }
+  ],
+
+  risks: [
+    { id: "R1", title: "Floating or unused inputs on the 74-series ICs cause random behaviour", severity: "High", status: "Planned", mitigation: "Tie every unused input to GND or +5 V, including the 7485 inputs A2, A3, B2, B3 and any unused 74165 inputs." },
+    { id: "R2", title: "An unstable clock or a bouncing switch causes extra shifts", severity: "High", status: "Planned", mitigation: "Use a slow, stable NE555 clock and, if any push-button is used for load or reset, add an RC debounce." },
+    { id: "R3", title: "Missing common GND or loose breadboard jumpers", severity: "Medium", status: "Planned", mitigation: "Run a dedicated ground rail to every IC and re-seat the jumpers before powering the board." },
+    { id: "R4", title: "7485 cascade inputs left unset give a wrong A = B output", severity: "Medium", status: "Planned", mitigation: "For single-chip use tie I(A=B) high and I(A>B), I(A<B) low, as given in the datasheet." }
+  ],
+  files: [
+    { name: "Formal Mini-Project Report (Appendix A)", type: "PDF / DOCX", status: "In Progress", url: "#" },
+    { name: "Logisim-evolution Circuit File (.circ)", type: "Logisim", status: "In Progress", url: "#" },
+    { name: "Breadboard Photos & Wiring Table", type: "Images / Table", status: "Pending", url: "#" },
+    { name: "Component Purchase Invoice #755 (₹214)", type: "Invoice", status: "Captured", url: "#" }
+  ],
+
+  datasheets: [
+    { ic: "NE555", part: "NE555", function: "Astable timer, common clock source", url: "https://www.ti.com/lit/gpn/ne555", local: "https://raw.githubusercontent.com/ursMohanReddy/spi-digital-locker-portfolio/main/assets/datasheets/ne555.pdf" },
+    { ic: "74163", part: "SN74LS163A", function: "4-bit synchronous counter", url: "https://www.ti.com/lit/gpn/sn74ls163a", local: "https://raw.githubusercontent.com/ursMohanReddy/spi-digital-locker-portfolio/main/assets/datasheets/sn74ls163a.pdf" },
+    { ic: "74165", part: "SN74LS165A", function: "8-bit parallel-in serial-out shift register", url: "https://www.ti.com/lit/gpn/sn74ls165a", local: "https://raw.githubusercontent.com/ursMohanReddy/spi-digital-locker-portfolio/main/assets/datasheets/74165-ic.pdf" },
+    { ic: "74595", part: "SN74HC595", function: "8-bit serial-in parallel-out shift register", url: "https://www.ti.com/lit/gpn/sn74hc595", local: "https://raw.githubusercontent.com/ursMohanReddy/spi-digital-locker-portfolio/main/assets/datasheets/sn74hc595.pdf" },
+    { ic: "7485", part: "SN74LS85", function: "4-bit magnitude comparator", url: "https://www.ti.com/lit/gpn/sn74ls85", local: "https://raw.githubusercontent.com/ursMohanReddy/spi-digital-locker-portfolio/main/assets/datasheets/sn74ls85.pdf" },
+    { ic: "7432", part: "SN74LS32", function: "Quad 2-input OR gate", url: "https://www.ti.com/lit/gpn/sn74ls32", local: "https://raw.githubusercontent.com/ursMohanReddy/spi-digital-locker-portfolio/main/assets/datasheets/sn74ls32.pdf" }
+  ],
+  bom: {
+    invoice: "Invoice No. 755 · 29-10-2026 · Elekzone Technologies, Hubballi",
+    items: [
+      { n: 1, part: "IC 74165 Parallel-In Serial-Out 8-Bit Shift Register", qty: 1, rate: 33.90, amount: 33.90 },
+      { n: 2, part: "IC 74595 SIPO 8-Bit Serial-to-Parallel Shift Register", qty: 1, rate: 25.42, amount: 25.42 },
+      { n: 3, part: "IC 7485 4-Bit Magnitude Comparator", qty: 1, rate: 25.42, amount: 25.42 },
+      { n: 4, part: "IC 7432 Quad 2-Input OR Gate", qty: 1, rate: 12.71, amount: 12.71 },
+      { n: 5, part: "IC 74163 4-Bit Binary Synchronous Counter", qty: 1, rate: 33.90, amount: 33.90 },
+      { n: 6, part: "NE555 Timer IC", qty: 1, rate: 8.48, amount: 8.48 },
+      { n: 7, part: "1 µF 63 V Capacitor", qty: 2, rate: 2.54, amount: 5.08 },
+      { n: 8, part: "4.7 µF 63 V Capacitor", qty: 1, rate: 2.54, amount: 2.54 },
+      { n: 9, part: "DIP Switch 4-Way", qty: 2, rate: 16.95, amount: 33.90 }
+    ],
+    subtotal: 181.35,
+    cgst: 16.32,
+    sgst: 16.32,
+    total: 214.00
+  }
+};
+  </script>
+  <script>
+window.SPISimulator = (function () {
+  // ---- Everything below adapts to the width of the stored passcode ----
+  // storedPasscode "10" -> 2 bits (4 variations). "1010" -> 4 bits.
+  let N = 2;                 // number of code bits (set in init)
+  let TOTAL = 2 * N + 2;     // steps: 2 per bit (SCLK low/high) + 2 latch/result steps
+  let bits = [1, 0];         // D(N-1) ... D0
+  let stepIndex = 0;         // 0 = idle, 1..2N = shifting, 2N+1..2N+2 = latch/result
+  let timer = null;
+  let stepDelay = 500;
+  let storedCode = null;
+  let lockState = "LOCKED";  // LOCKED | UNLOCKED
+  let lastTransmitted = "--";
+
+  function getTargetCode() {
+    return storedCode || (window.PORTFOLIO_DATA && window.PORTFOLIO_DATA.meta.storedPasscode) || "10";
+  }
+
+  function getEnteredString() {
+    return bits.join("");
+  }
+
+  function setupWidth() {
+    const target = getTargetCode();
+    const newN = target.length;
+    if (newN !== N || bits.length !== newN) {
+      N = newN;
+      bits = target.split("").map(Number); // start on the correct code
+    }
+    TOTAL = 2 * N + 2;
+    if (lastTransmitted.indexOf("-") === 0 || lastTransmitted.length !== N) {
+      lastTransmitted = "-".repeat(N);
+    }
+  }
+
+  function init() {
+    stopTimer();
+    const canvas = document.getElementById("spiCanvas");
+    if (!canvas) return;
+    setupWidth();
+    stepIndex = 0;
+    lockState = "LOCKED";
+    lastTransmitted = "-".repeat(N);
+    ensureCircuitCard();
+    buildDipRow();
+    bindControls();
+    updateTelemetryUI();
+    drawWaveform();
+  }
+
+  // Draws exactly N switches, so the page always matches the code width
+  function buildDipRow() {
+    const row = document.querySelector(".dip-row");
+    if (!row) return;
+    row.innerHTML = bits
+      .map(
+        (b, i) =>
+          `<button class="dip-btn ${b ? "on" : ""}" data-bit="${i}"><span>D${N - 1 - i}</span><strong>${b}</strong></button>`
+      )
+      .join("");
+  }
+
+  function syncDipUI() {
+    document.querySelectorAll(".dip-btn").forEach((btn) => {
+      const idx = Number(btn.dataset.bit);
+      btn.classList.toggle("on", bits[idx] === 1);
+      const strong = btn.querySelector("strong");
+      if (strong) strong.textContent = bits[idx];
+    });
+  }
+
+  function bindControls() {
+    bindDipControls();
+
+    const txBtn = document.getElementById("simTransmit");
+    const stepBtn = document.getElementById("simStep");
+    const rstBtn = document.getElementById("simReset");
+
+    if (txBtn) txBtn.addEventListener("click", startAutoTransmit);
+    if (stepBtn) stepBtn.addEventListener("click", stepOnce);
+    if (rstBtn) rstBtn.addEventListener("click", resetSim);
+  }
+
+  function bindDipControls() {
+    document.querySelectorAll(".dip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        // Changing the switches after a send starts a fresh attempt
+        if (stepIndex !== 0) resetSim();
+        const idx = Number(btn.dataset.bit);
+        bits[idx] = bits[idx] ? 0 : 1;
+        syncDipUI();
+        updateTelemetryUI();
+        drawWaveform();
+      });
+    });
+  }
+
+  function setStoredCode(code) {
+    if (typeof code !== "string" || code.length !== N || !/^[01]+$/.test(code)) {
+      throw new Error(`Stored code must be a ${N}-bit binary string.`);
+    }
+    storedCode = code;
+    resetSim();
+  }
+
+  function setEnteredCode(code) {
+    if (typeof code !== "string" || code.length !== N || !/^[01]+$/.test(code)) {
+      throw new Error(`Entered code must be a ${N}-bit binary string.`);
+    }
+    bits = code.split("").map(Number);
+    stepIndex = 0;
+    lockState = "LOCKED";
+    lastTransmitted = "-".repeat(N);
+    buildDipRow();
+    bindDipControls();
+    updateTelemetryUI();
+    drawWaveform();
+  }
+
+  function setStepDelay(delay) {
+    const value = Number(delay);
+    if (!Number.isInteger(value) || value < 150 || value > 1200) {
+      throw new Error("Clock animation speed must be between 150 and 1200 milliseconds per step.");
+    }
+    stepDelay = value;
+  }
+
+  function startAutoTransmit() {
+    stopTimer();
+    stepIndex = 0;
+    timer = setInterval(() => {
+      if (stepIndex < TOTAL) {
+        stepIndex++;
+        evaluateResultIfDone();
+        updateTelemetryUI();
+        drawWaveform();
+      } else {
+        stopTimer();
+      }
+    }, stepDelay);
+  }
+
+  function stepOnce() {
+    stopTimer();
+    stepIndex = stepIndex >= TOTAL ? 1 : stepIndex + 1;
+    evaluateResultIfDone();
+    updateTelemetryUI();
+    drawWaveform();
+  }
+
+  function resetSim() {
+    stopTimer();
+    stepIndex = 0;
+    lockState = "LOCKED";
+    lastTransmitted = "-".repeat(N);
+    updateTelemetryUI();
+    drawWaveform();
+  }
+
+  function stopTimer() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function evaluateResultIfDone() {
+    if (stepIndex >= 2 * N + 1) {
+      lastTransmitted = getEnteredString();
+      lockState = lastTransmitted === getTargetCode() ? "UNLOCKED" : "LOCKED";
+    }
+  }
+
+  function updateTelemetryUI() {
+    const stateText = document.getElementById("padlockText");
+    const ledG = document.getElementById("ledGreen");
+    const ledR = document.getElementById("ledRed");
+    const readCode = document.getElementById("simCodeReadout");
+    const cycleRead = document.getElementById("simCycleReadout");
+
+    if (readCode) {
+      readCode.textContent = `Entered: ${N}'b${getEnteredString()} | Stored: ${N}'b${getTargetCode()}`;
+    }
+    if (cycleRead) {
+      const clkNum = Math.min(N, Math.floor(stepIndex / 2));
+      cycleRead.textContent =
+        stepIndex === 0
+          ? "IDLE"
+          : stepIndex >= 2 * N + 1
+          ? `DONE · RECEIVED = ${lastTransmitted}`
+          : `SHIFTING · Clock pulse ${clkNum}/${N}`;
+    }
+
+    if (ledG) ledG.className = "led" + (lockState === "UNLOCKED" ? " green-on" : "");
+    if (ledR) ledR.className = "led" + (lockState !== "UNLOCKED" ? " red-on" : "");
+
+    if (stateText) {
+      if (lockState === "UNLOCKED") {
+        stateText.innerHTML = `<span style="color:#10b981">🔓 UNLOCKED</span>`;
+      } else {
+        stateText.innerHTML = `<span style="color:#ef4444">🔒 LOCKED</span>`;
+      }
+    }
+    updateCircuit();
+  }
+
+  function drawWaveform() {
+    const canvas = document.getElementById("spiCanvas");
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(rect.width, 520);
+    const h = 240;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    // Background & grid
+    ctx.fillStyle = "#030d09";
+    ctx.fillRect(0, 0, w, h);
+
+    const labelW = 86;
+    const padR = 16;
+    const plotW = w - labelW - padR;
+    const totalSlots = TOTAL;
+    const slotW = plotW / totalSlots;
+
+    // Vertical grid lines
+    ctx.strokeStyle = "#1c3a2d";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= totalSlots; i++) {
+      const x = labelW + i * slotW;
+      ctx.beginPath();
+      ctx.moveTo(x, 12);
+      ctx.lineTo(x, h - 18);
+      ctx.stroke();
+    }
+
+    // Active progress cursor
+    if (stepIndex > 0) {
+      const cx = labelW + Math.min(stepIndex, totalSlots) * slotW;
+      ctx.fillStyle = "rgba(255,184,0, 0.08)";
+      ctx.fillRect(labelW, 12, cx - labelW, h - 30);
+      ctx.strokeStyle = "#ffb800";
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(cx, 12);
+      ctx.lineTo(cx, h - 18);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    const match = getEnteredString() === getTargetCode();
+    const inFrame = (s) => s >= 1 && s <= 2 * N;
+    const signals = [
+      { name: "CLOCK (555)", color: "#ffb800", y: 38, fn: (s) => (inFrame(s) ? (s % 2 === 0 ? 1 : 0) : 0) },
+      { name: "LOAD CODE", color: "#a855f7", y: 84, fn: (s) => (s === 0 ? 1 : 0) },
+      { name: "SERIAL DATA", color: "#10b981", y: 130, fn: (s) => (inFrame(s) ? bits[Math.floor((s - 1) / 2)] : 0), bitLabels: true },
+      { name: "GREEN LED", color: "#22c55e", y: 176, fn: (s) => (s >= 2 * N + 1 && match ? 1 : 0) },
+      { name: "RED LED", color: "#ef4444", y: 214, fn: (s) => (s >= 2 * N + 1 && match ? 0 : 1) }
+    ];
+
+    const amp = 18;
+    const drawLimit = stepIndex === 0 ? totalSlots : stepIndex;
+
+    signals.forEach((sig) => {
+      ctx.fillStyle = sig.color;
+      ctx.font = "600 11px 'JetBrains Mono', monospace";
+      ctx.fillText(sig.name, 10, sig.y + 4);
+
+      ctx.strokeStyle = sig.color;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+
+      for (let s = 0; s < drawLimit; s++) {
+        const val = sig.fn(s);
+        const nextVal = s + 1 < drawLimit ? sig.fn(s + 1) : val;
+        const x0 = labelW + s * slotW;
+        const x1 = labelW + (s + 1) * slotW;
+        const yPos = val ? sig.y - amp : sig.y + 6;
+        const nextY = nextVal ? sig.y - amp : sig.y + 6;
+
+        if (s === 0) ctx.moveTo(x0, yPos);
+        ctx.lineTo(x1, yPos);
+        if (nextY !== yPos) ctx.lineTo(x1, nextY);
+
+        if (sig.bitLabels && inFrame(s) && s % 2 === 1) {
+          const bIdx = Math.floor((s - 1) / 2);
+          ctx.fillStyle = "#e6ede8";
+          ctx.font = "700 10px 'JetBrains Mono', monospace";
+          ctx.fillText(`D${N - 1 - bIdx}=${bits[bIdx]}`, x0 + 6, sig.y - amp - 4);
+        }
+      }
+      ctx.stroke();
+    });
+
+    ctx.fillStyle = "#5f7568";
+    ctx.font = "500 10px 'JetBrains Mono', monospace";
+    ctx.fillText("IDLE", labelW + 6, h - 5);
+    for (let c = 0; c < N; c++) {
+      ctx.fillText(`BIT ${N - 1 - c}`, labelW + (1 + c * 2) * slotW + 8, h - 5);
+    }
+    ctx.fillText("COMPARE", labelW + (2 * N + 1) * slotW + 2, h - 5);
+  }
+
+
+  // ================== Circuit animation (conceptual) ==================
+  const $c = (id) => document.getElementById(id);
+
+  function ensureCircuitCard() {
+    const canvas = document.getElementById("spiCanvas");
+    if (!canvas || $c("circuitCard")) return;
+    const host = canvas.closest(".card");
+    if (!host) return;
+    const card = document.createElement("div");
+    card.className = "card";
+    card.id = "circuitCard";
+    card.innerHTML = `
+      <div class="card-title"><span>How the Circuit Works · Live Animation</span><span class="badge b-purple">Conceptual</span></div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px">Press <strong>Send Code</strong> or <strong>Step Clock</strong> above and watch the code travel: SW1 → 74165 → serial wire → 74595 → 7485 → LEDs.</p>
+      <div style="overflow-x:auto"><svg id="circuitSvg" viewBox="0 0 980 360" style="width:100%;min-width:760px;height:auto;display:block" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div id="circuitStep" style="margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:13.5px"></div>`;
+    host.insertAdjacentElement("afterend", card);
+    buildCircuitSvg();
+  }
+
+  function cellRow(prefix, x, y) {
+    let out = "";
+    for (let i = 0; i < N; i++) {
+      out += `<rect id="${prefix}r${i}" x="${x + i * 34}" y="${y}" width="28" height="28" rx="5" fill="#12291f" stroke="#2e5242" stroke-width="1.5" style="transition:all .25s"/>` +
+             `<text id="${prefix}t${i}" x="${x + i * 34 + 14}" y="${y + 19}" text-anchor="middle" fill="#e6ede8" font-family="JetBrains Mono, monospace" font-weight="700" font-size="14">0</text>`;
+    }
+    return out;
+  }
+
+  function box(x, y, w, h, color, id) {
+    return `<rect id="${id || ""}" x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#0c2018" stroke="${color}" stroke-width="2" style="transition:all .25s"/>`;
+  }
+
+  function label(x, y, text, color, size, weight, anchor) {
+    return `<text x="${x}" y="${y}" text-anchor="${anchor || "middle"}" fill="${color}" font-family="Inter, sans-serif" font-weight="${weight || 700}" font-size="${size || 12}">${text}</text>`;
+  }
+
+  function wire(id, d, cls) {
+    return `<path id="${id}" class="${cls || ""}" d="${d}" fill="none" stroke="#2e5242" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transition:stroke .25s"/>`;
+  }
+
+  function lamp(id, cx, cy, r) {
+    return `<circle id="${id}" cx="${cx}" cy="${cy}" r="${r}" fill="#1c3a2d" stroke="#5b7a6b" stroke-width="2" style="transition:all .25s"/>`;
+  }
+
+  function buildCircuitSvg() {
+    const svg = $c("circuitSvg");
+    if (!svg) return;
+    const mono = "JetBrains Mono, monospace";
+    svg.innerHTML = `
+      <rect x="0" y="0" width="980" height="360" rx="14" fill="#081a13"/>
+
+      <!-- wires (drawn first) -->
+      ${wire("w-sw1", "M130 195 H190")}
+      ${wire("w-clk555", "M310 50 H360 M335 50 V125", "ca-clk")}
+      ${wire("w-clkbus", "M265 125 H495 M265 125 V150 M495 125 V150", "ca-clk")}
+      ${wire("w-serial", "M340 195 H420")}
+      ${wire("w-a", "M570 195 H630")}
+      ${wire("w-sw2", "M695 290 V260")}
+      ${wire("w-gt", "M760 165 H775 V62 H810")}
+      ${wire("w-lt", "M760 195 H787 V88 H810")}
+      ${wire("w-red", "M910 75 H936")}
+      ${wire("w-eq", "M760 225 H936")}
+
+      <!-- SW1 -->
+      ${box(20, 150, 110, 90, "#ffb800")}
+      ${label(75, 172, "SW1", "#ffb800", 13)}
+      ${label(75, 187, "entered code", "#9db5a8", 10, 500)}
+      ${cellRow("s1", 75 - (N * 34 - 6) / 2, 200)}
+
+      <!-- NE555 -->
+      ${box(190, 20, 120, 60, "#f59e0b")}
+      ${label(250, 43, "NE555", "#f59e0b", 13)}
+      ${label(250, 60, "clock source", "#9db5a8", 10, 500)}
+      ${lamp("l555", 290, 33, 6)}
+
+      <!-- 74163 -->
+      ${box(360, 20, 130, 80, "#ffb800")}
+      ${label(425, 42, "74163 counter", "#ffb800", 12)}
+      <text id="cnt-dec" x="425" y="72" text-anchor="middle" fill="#e6ede8" font-family="${mono}" font-weight="800" font-size="24">0</text>
+      <text id="cnt-bin" x="425" y="90" text-anchor="middle" fill="#9db5a8" font-family="${mono}" font-size="10">0000</text>
+
+      <!-- 74165 -->
+      ${box(190, 150, 150, 90, "#10b981")}
+      ${label(265, 172, "74165 PISO", "#10b981", 13)}
+      ${label(265, 187, "parallel in, serial out", "#9db5a8", 10, 500)}
+      ${cellRow("p1", 265 - (N * 34 - 6) / 2, 200)}
+
+      <!-- 74595 -->
+      ${box(420, 150, 150, 90, "#a855f7")}
+      ${label(495, 172, "74595 SIPO", "#a855f7", 13)}
+      ${label(495, 187, "serial in, parallel out", "#9db5a8", 10, 500)}
+      ${cellRow("p5", 495 - (N * 34 - 6) / 2, 200)}
+
+      <!-- 7485 -->
+      ${box(630, 130, 130, 130, "#ec4899")}
+      ${label(695, 150, "7485 compare", "#ec4899", 12)}
+      <text id="cmp-a" x="695" y="172" text-anchor="middle" fill="#e6ede8" font-family="${mono}" font-size="11">A = --</text>
+      <text id="cmp-b" x="695" y="190" text-anchor="middle" fill="#e6ede8" font-family="${mono}" font-size="11">B = --</text>
+      <text x="745" y="168" text-anchor="end" fill="#9db5a8" font-family="${mono}" font-size="9">A&gt;B</text>
+      <text x="745" y="198" text-anchor="end" fill="#9db5a8" font-family="${mono}" font-size="9">A&lt;B</text>
+      <text x="745" y="228" text-anchor="end" fill="#9db5a8" font-family="${mono}" font-size="9">A=B</text>
+      ${lamp("lgt", 760, 165, 6)}
+      ${lamp("llt", 760, 195, 6)}
+      ${lamp("leq", 760, 225, 6)}
+
+      <!-- SW2 -->
+      ${box(630, 290, 130, 60, "#ffb800")}
+      ${label(695, 308, "SW2 stored code", "#ffb800", 11)}
+      ${cellRow("s2", 695 - (N * 34 - 6) / 2, 315)}
+
+      <!-- 7432 -->
+      ${box(810, 40, 100, 70, "#f59e0b")}
+      ${label(860, 70, "7432 OR", "#f59e0b", 13)}
+      ${label(860, 88, "A&gt;B or A&lt;B", "#9db5a8", 10, 500)}
+
+      <!-- LEDs -->
+      ${lamp("led-red", 950, 75, 14)}
+      ${label(950, 108, "RED", "#ef4444", 11)}
+      ${label(950, 121, "LOCKED", "#9db5a8", 9, 500)}
+      ${lamp("led-green", 950, 225, 14)}
+      ${label(950, 258, "GREEN", "#22c55e", 11)}
+      ${label(950, 271, "UNLOCKED", "#9db5a8", 9, 500)}
+
+      <!-- labels on wires -->
+      ${label(375, 188, "SERIAL DATA", "#10b981", 9, 700)}
+      ${label(400, 118, "CLOCK", "#ffb800", 9, 700)}
+      ${label(600, 188, "A", "#9db5a8", 10, 700)}
+
+      <!-- moving bit token -->
+      <g id="ca-token" style="transform:translateX(0px);transition:transform .35s ease, opacity .25s;opacity:0">
+        <circle cx="350" cy="195" r="11" fill="#10b981" stroke="#fff" stroke-width="1.5"/>
+        <text id="ca-token-t" x="350" y="200" text-anchor="middle" fill="#04130d" font-family="${mono}" font-weight="800" font-size="13">1</text>
+      </g>`;
+  }
+
+  function setAttrs(id, attrs) {
+    const el = $c(id);
+    if (!el) return;
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+  }
+
+  function setLamp(id, on, onColor) {
+    setAttrs(id, on ? { fill: onColor, stroke: onColor } : { fill: "#1c3a2d", stroke: "#5b7a6b" });
+    const el = $c(id);
+    if (el) el.style.filter = on ? `drop-shadow(0 0 8px ${onColor})` : "none";
+  }
+
+  function setCell(prefix, i, text, active, color) {
+    const t = $c(prefix + "t" + i);
+    const r = $c(prefix + "r" + i);
+    if (t) {
+      t.textContent = text;
+      t.setAttribute("fill", text === "·" ? "#5f7568" : "#e6ede8");
+    }
+    if (r) {
+      r.setAttribute("stroke", active ? color : "#2e5242");
+      r.setAttribute("fill", active ? "#1c3a2d" : "#12291f");
+    }
+  }
+
+  function updateCircuit() {
+    if (!$c("circuitSvg")) return;
+    const target = getTargetCode();
+    const s = stepIndex;
+    const inFrame = s >= 1 && s <= 2 * N;
+    const done = s >= 2 * N + 1;
+    const c = Math.min(N, Math.floor(s / 2));       // clock pulses counted so far
+    const clockHigh = inFrame && s % 2 === 0;
+    const entered = getEnteredString();
+    const eq = entered === target;
+    const a = parseInt(entered, 2);
+    const b = parseInt(target, 2);
+
+    // switches
+    for (let i = 0; i < N; i++) {
+      setCell("s1", i, String(bits[i]), false, "#ffb800");
+      setCell("s2", i, target[i], false, "#ffb800");
+    }
+    // 74165: shifts out one bit per clock pulse
+    for (let i = 0; i < N; i++) {
+      const v = s === 0 ? String(bits[i]) : i < N - c ? String(bits[i + c]) : "·";
+      setCell("p1", i, v, i === 0 && !done && v !== "·", "#10b981");
+    }
+    // 74595: fills as bits arrive
+    for (let i = 0; i < N; i++) {
+      setCell("p5", i, i < c ? String(bits[i]) : "·", i === c - 1, "#a855f7");
+    }
+    // counter
+    const cd = $c("cnt-dec");
+    const cb = $c("cnt-bin");
+    if (cd) cd.textContent = String(c);
+    if (cb) cb.textContent = c.toString(2).padStart(4, "0");
+    // clock
+    setLamp("l555", clockHigh, "#f59e0b");
+    document.querySelectorAll("#circuitSvg .ca-clk").forEach((w) => w.setAttribute("stroke", clockHigh ? "#ffb800" : "#2e5242"));
+    // serial wire and token
+    setAttrs("w-serial", { stroke: inFrame ? "#10b981" : "#2e5242" });
+    const token = $c("ca-token");
+    if (token) {
+      token.style.opacity = inFrame ? "1" : "0";
+      token.style.transform = s % 2 === 0 ? "translateX(60px)" : "translateX(0px)";
+      const idx = s % 2 === 1 ? (s - 1) / 2 : s / 2 - 1;
+      const tt = $c("ca-token-t");
+      if (tt && idx >= 0 && idx < N) tt.textContent = String(bits[idx]);
+    }
+    // comparator
+    setAttrs("w-a", { stroke: done ? "#ec4899" : "#2e5242" });
+    setAttrs("w-sw2", { stroke: done ? "#ffb800" : "#2e5242" });
+    const ca = $c("cmp-a");
+    const cbb = $c("cmp-b");
+    if (ca) ca.textContent = "A = " + (c === 0 ? "--" : entered.slice(0, c) + "·".repeat(N - c));
+    if (cbb) cbb.textContent = "B = " + target;
+    const gt = done && a > b;
+    const lt = done && a < b;
+    const eqOn = done && eq;
+    setLamp("lgt", gt, "#f59e0b");
+    setLamp("llt", lt, "#f59e0b");
+    setLamp("leq", eqOn, "#22c55e");
+    setAttrs("w-gt", { stroke: gt ? "#f59e0b" : "#2e5242" });
+    setAttrs("w-lt", { stroke: lt ? "#f59e0b" : "#2e5242" });
+    setAttrs("w-eq", { stroke: eqOn ? "#22c55e" : "#2e5242" });
+    // OR gate and LEDs
+    const redOn = !eqOn;
+    setAttrs("w-red", { stroke: redOn ? "#ef4444" : "#2e5242" });
+    setLamp("led-red", redOn, "#ef4444");
+    setLamp("led-green", eqOn, "#22c55e");
+
+    // plain-English caption
+    const step = $c("circuitStep");
+    if (step) {
+      let msg;
+      if (s === 0) {
+        msg = `<strong>Ready.</strong> SW1 holds ${N}'b${entered} and the 74165 has loaded it. The red LED is on, so the lock is closed. Press Send Code.`;
+      } else if (inFrame && s % 2 === 1) {
+        const i = (s - 1) / 2;
+        msg = `<strong>Clock low.</strong> The 74165 puts bit D${N - 1 - i} (= ${bits[i]}) on the serial data wire.`;
+      } else if (inFrame) {
+        const i = s / 2 - 1;
+        msg = `<strong>Clock rising edge.</strong> The 74595 captures bit D${N - 1 - i} (= ${bits[i]}) and the 74163 counts pulse ${c} of ${N}.`;
+      } else if (s === 2 * N + 1) {
+        msg = `<strong>All ${N} bits sent.</strong> The 74163 has reached ${N}, so the transfer stops. The 7485 compares A = ${entered} with B = ${target}.`;
+      } else if (eq) {
+        msg = `<strong>A = B.</strong> The codes match, so the green LED turns on and the red LED goes off. <strong>UNLOCKED.</strong>`;
+      } else {
+        msg = `<strong>A ${a > b ? ">" : "<"} B.</strong> The 7432 OR gate combines A&gt;B and A&lt;B, so the red LED stays on. <strong>Access denied.</strong>`;
+      }
+      step.innerHTML = msg;
+    }
+  }
+
+  window.addEventListener("resize", drawWaveform);
+
+  return { init, drawWaveform, resetSim, getStoredCode: getTargetCode, setStoredCode, setEnteredCode, setStepDelay };
+})();
+  </script>
+  <script>
+(function () {
+  const D = window.PORTFOLIO_DATA;
+  let currentPage = "home";
+  let activeVerilogTab = "wiring";
+  let activeDecisionFilter = "All";
+
+  const sidebarNav = document.getElementById("sidebarNav");
+  const mainContent = document.getElementById("mainContent");
+  const sidebar = document.getElementById("sidebar");
+  const cmdModal = document.getElementById("cmdModal");
+  const cmdInput = document.getElementById("cmdInput");
+  const cmdResults = document.getElementById("cmdResults");
+  const projectPhotoUrls = new Map();
+
+  function init() {
+    initTheme();
+    document.getElementById("activeReviewPill").textContent = D.meta.activeReview;
+    renderSidebar();
+    bindGlobalEvents();
+    const initialHash = location.hash.replace("#", "");
+    navigate(D.pages.some((p) => p.id === initialHash) ? initialHash : "home", false);
+  }
+
+  function renderSimulatorLab(p) {
+    const N = D.meta.storedPasscode.length;
+    const codes = Array.from({ length: 2 ** N }, (_, value) => value.toString(2).padStart(N, "0"));
+    const selectedCode = window.SPISimulator ? window.SPISimulator.getStoredCode() : D.meta.storedPasscode;
+    return `
+      ${pageHead(p, `Explore the ${N}-bit serial lock: choose a stored code, load any input vector, then watch each clock edge and the comparator result.`)}
+      <div class="card">
+        <div class="card-title"><span>Simulator Controls</span><span class="badge b-purple">Conceptual Model · Not Hardware Measurements</span></div>
+        <div class="sim-lab-settings">
+          <label>Stored code
+            <select id="simStoredCode">
+              ${codes.map((code) => `<option value="${code}" ${code === selectedCode ? "selected" : ""}>${code}</option>`).join("")}
+            </select>
+          </label>
+          <label class="sim-speed-control">Clock animation speed
+            <input id="simSpeed" type="range" min="150" max="1200" step="50" value="500" />
+            <span id="simSpeedReadout">500 ms per step</span>
+          </label>
+        </div>
+        <p class="sim-lab-hint">Choose an input vector below, then select Send Code or advance one phase at a time with Step Clock.</p>
+        <div class="sim-test-vectors" aria-label="Quick input code choices">
+          ${codes.map((code) => `<button class="btn btn-subtle" data-sim-test-code="${code}">Load ${code}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Live Transfer Bench</span>
+          <span class="badge b-blue" id="simCycleReadout">IDLE</span>
+        </div>
+        <div class="telemetry-box sim-lab-telemetry">
+          <div class="telemetry-top">
+            <span>${N}-BIT INPUT → SERIAL LINK → LOCK</span>
+            <span id="simCodeReadout">TX: ${N}'b${D.meta.storedPasscode} | Stored: ${N}'b${selectedCode}</span>
+          </div>
+          <div class="padlock-readout">
+            <div class="padlock-state" id="padlockText"><span style="color:#ef4444">🔒 LOCKED</span></div>
+            <div class="led-bank">
+              <div class="led-item"><div class="led" id="ledGreen"></div><span>UNLOCK</span></div>
+              <div class="led-item"><div class="led red-on" id="ledRed"></div><span>LOCK</span></div>
+            </div>
+          </div>
+          <div class="dip-row">
+            ${D.meta.storedPasscode.split("").map((bit, index) => `<button class="dip-btn ${bit === "1" ? "on" : ""}" data-bit="${index}"><span>D${N - 1 - index}</span><strong>${bit}</strong></button>`).join("")}
+          </div>
+          <div class="hero-actions sim-lab-actions">
+            <button class="btn btn-primary" id="simTransmit">▶ Send Code</button>
+            <button class="btn btn-outline" id="simStep">Step Clock</button>
+            <button class="btn btn-outline" id="simReset">Reset</button>
+          </div>
+        </div>
+        <div class="sim-canvas-wrap">
+          <canvas id="spiCanvas" aria-label="SPI digital locker timing waveform"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>2-Bit Comparator Truth Table</span><span class="badge b-green">All ${codes.length} Inputs</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Entered code</th><th>Stored code</th><th>Comparator</th><th>Expected lock</th></tr></thead>
+            <tbody id="simLabTruthRows">
+              ${codes.map((code) => `<tr><td class="mono">${code}</td><td class="mono">${selectedCode}</td><td>${code === selectedCode ? "A = B" : code > selectedCode ? "A > B" : "A < B"}</td><td><span class="badge ${code === selectedCode ? "b-green" : "b-red"}">${code === selectedCode ? "UNLOCKED" : "LOCKED"}</span></td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  function initTheme() {
+    const saved = localStorage.getItem("spi-theme") || "light";
+    const savedPalette = localStorage.getItem("spi-palette") || "yellow";
+    document.documentElement.setAttribute("data-theme", saved);
+    document.documentElement.setAttribute("data-palette", savedPalette);
+    document.getElementById("themeToggle").textContent = saved === "dark" ? "☀️" : "🌙";
+    document.getElementById("paletteSelect").value = savedPalette;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  function openProjectPhotoDb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error("This browser does not support saved photo galleries."));
+        return;
+      }
+      const request = window.indexedDB.open("spi-project-gallery", 1);
+      let blocked = false;
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains("photos")) {
+          db.createObjectStore("photos", { keyPath: "id" });
+        }
+      };
+      request.onsuccess = () => {
+        if (blocked) {
+          request.result.close();
+          return;
+        }
+        resolve(request.result);
+      };
+      request.onerror = () => reject(request.error || new Error("Could not open the saved photo gallery."));
+      request.onblocked = () => {
+        blocked = true;
+        reject(new Error("Photo gallery is blocked by another open page. Close older portfolio tabs and try again."));
+      };
+    });
+  }
+
+  async function getProjectPhotos() {
+    const db = await openProjectPhotoDb();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction("photos", "readonly");
+      const request = transaction.objectStore("photos").getAll();
+      transaction.oncomplete = () => {
+        db.close();
+        resolve(request.result.sort((a, b) => b.createdAt - a.createdAt));
+      };
+      transaction.onerror = () => {
+        db.close();
+        reject(transaction.error || new Error("Could not read the saved photo gallery."));
+      };
+      transaction.onabort = () => {
+        db.close();
+        reject(transaction.error || new Error("Reading the photo gallery was cancelled."));
+      };
+    });
+  }
+
+  function verifyProjectPhoto(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const image = new Image();
+      const finish = (isValid) => {
+        URL.revokeObjectURL(url);
+        resolve(isValid);
+      };
+      image.onload = () => finish(image.naturalWidth > 0 && image.naturalHeight > 0);
+      image.onerror = () => finish(false);
+      image.src = url;
+    });
+  }
+
+  async function saveProjectPhotos(fileList) {
+    const files = Array.from(fileList);
+    if (!files.length) return 0;
+    const maxFileSize = 15 * 1024 * 1024;
+    const invalidFiles = files.filter((file) => !file.type.startsWith("image/") || file.size > maxFileSize);
+    if (invalidFiles.length) {
+      const names = invalidFiles.map((file) => file.name).join(", ");
+      throw new Error(`Choose image files up to 15 MB each. Not added: ${names}`);
+    }
+    const invalidImages = [];
+    for (const file of files) {
+      if (!await verifyProjectPhoto(file)) invalidImages.push(file.name);
+    }
+    if (invalidImages.length) {
+      throw new Error(`These files could not be opened as images and were not added: ${invalidImages.join(", ")}`);
+    }
+
+    const photos = files.map((file) => ({
+      id: window.crypto && window.crypto.randomUUID
+        ? window.crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      name: file.name,
+      type: file.type,
+      blob: file,
+      createdAt: Date.now()
+    }));
+    const db = await openProjectPhotoDb();
+    try {
+      await new Promise((resolve, reject) => {
+        const transaction = db.transaction("photos", "readwrite");
+        const store = transaction.objectStore("photos");
+        photos.forEach((photo) => store.add(photo));
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error || new Error("Could not save your photos."));
+        transaction.onabort = () => reject(transaction.error || new Error("Saving your photos was cancelled."));
+      });
+    } finally {
+      db.close();
+    }
+    return photos.length;
+  }
+
+  async function deleteProjectPhoto(id) {
+    const db = await openProjectPhotoDb();
+    try {
+      await new Promise((resolve, reject) => {
+        const transaction = db.transaction("photos", "readwrite");
+        transaction.objectStore("photos").delete(id);
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error || new Error("Could not delete the selected photo."));
+        transaction.onabort = () => reject(transaction.error || new Error("Deleting the selected photo was cancelled."));
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async function deleteAllProjectPhotos() {
+    const db = await openProjectPhotoDb();
+    try {
+      await new Promise((resolve, reject) => {
+        const transaction = db.transaction("photos", "readwrite");
+        transaction.objectStore("photos").clear();
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error || new Error("Could not clear the photo gallery."));
+        transaction.onabort = () => reject(transaction.error || new Error("Clearing the photo gallery was cancelled."));
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async function renderProjectPhotoGallery() {
+    const gallery = document.getElementById("projectPhotoGallery");
+    if (!gallery) return;
+    projectPhotoUrls.forEach((url) => URL.revokeObjectURL(url));
+    projectPhotoUrls.clear();
+    gallery.replaceChildren();
+
+    const photos = await getProjectPhotos();
+    document.getElementById("clearProjectPhotos").disabled = photos.length === 0;
+    if (!photos.length) {
+      const empty = document.createElement("p");
+      empty.className = "project-photo-empty";
+      empty.textContent = "No personal project photos added yet.";
+      gallery.appendChild(empty);
+      return;
+    }
+
+    photos.forEach((photo) => {
+      const figure = document.createElement("figure");
+      figure.className = "project-photo";
+      const image = document.createElement("img");
+      const imageUrl = URL.createObjectURL(photo.blob);
+      projectPhotoUrls.set(photo.id, imageUrl);
+      image.src = imageUrl;
+      image.alt = photo.name;
+      image.loading = "lazy";
+      image.addEventListener("click", () => {
+        document.getElementById("lightboxImg").src = imageUrl;
+        document.getElementById("lightboxCaption").textContent = photo.name;
+        document.getElementById("lightbox").classList.remove("hidden");
+      });
+      const caption = document.createElement("figcaption");
+      const name = document.createElement("span");
+      name.textContent = photo.name;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "btn btn-outline";
+      remove.textContent = "Delete photo";
+      remove.addEventListener("click", async () => {
+        remove.disabled = true;
+        try {
+          await deleteProjectPhoto(photo.id);
+          await renderProjectPhotoGallery();
+          showToast("Photo deleted");
+        } catch (error) {
+          console.error(error);
+          remove.disabled = false;
+          showToast(error.message || "Could not delete the photo.");
+        }
+      });
+      caption.append(name, remove);
+      figure.append(image, caption);
+      gallery.appendChild(figure);
+    });
+  }
+
+  function renderSidebar() {
+    const groups = [
+      { key: "core", label: "Core 16-Step Record" },
+      { key: "ongoing", label: "Ongoing & Final Pages" },
+      { key: "resources", label: "Review Resources" }
+    ];
+
+    const liveCount = D.pages.filter((p) => p.group !== "resources" && p.status !== "upcoming").length;
+    document.getElementById("sidebarProgressChip").textContent = `${liveCount} / 16 Active`;
+
+    sidebarNav.innerHTML = groups
+      .map((g) => {
+        const items = D.pages
+          .filter((p) => p.group === g.key)
+          .map(
+            (p) => `
+          <button class="nav-item ${p.id === currentPage ? "active" : ""}" data-page="${p.id}">
+            <span class="nav-item-left">
+              <span class="nav-num">${p.num}</span>
+              <span class="nav-label">${p.title}</span>
+            </span>
+            <span class="status-dot status-${p.status}" title="${p.status}"></span>
+          </button>`
+          )
+          .join("");
+        return `<div class="nav-group-title">${g.label}</div>${items}`;
+      })
+      .join("");
+
+    sidebarNav.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        navigate(btn.dataset.page);
+        sidebar.classList.remove("open");
+      });
+    });
+  }
+
+  function navigate(pageId, pushHash = true) {
+    if (currentPage === "verification" && pageId !== "verification") {
+      projectPhotoUrls.forEach((url) => URL.revokeObjectURL(url));
+      projectPhotoUrls.clear();
+    }
+    currentPage = pageId;
+    if (pushHash) location.hash = pageId;
+    renderSidebar();
+    const pageMeta = D.pages.find((p) => p.id === pageId) || D.pages[0];
+    mainContent.innerHTML = `<div class="page-wrap">${renderPage(pageMeta)}</div>`;
+    mainContent.scrollTop = 0;
+    bindPageInteractions(pageId);
+  }
+
+  function pageHead(p, subtitle) {
+    return `
+      <div class="page-head">
+        <div>
+          <div class="page-kicker">${p.step} · Due ${p.due}</div>
+          <h1 class="page-title">${p.title}</h1>
+          ${subtitle ? `<p class="page-sub">${subtitle}</p>` : ""}
+        </div>
+        <div class="date-stamp">Date-stamp: ${p.dateStamp}</div>
+      </div>`;
+  }
+
+  function renderPage(p) {
+    switch (p.id) {
+      case "home": return renderHome();
+      case "team": return renderTeam(p);
+      case "problem": return renderProblem(p);
+      case "concepts": return renderConcepts(p);
+      case "frs": return renderFRs(p);
+      case "architecture": return renderArchitecture(p);
+      case "calculations": return renderCalculations(p);
+      case "integration": return renderIntegration(p);
+      case "simLab": return renderSimulatorLab(p);
+      case "verification": return renderVerification(p);
+      case "validation": return renderValidation(p);
+      case "failures": return renderFailures(p);
+      case "notebook": return renderNotebook(p);
+      case "reviews": return renderReviews(p);
+      case "reflections": return renderReflections(p);
+      case "demo": return renderDemo(p);
+      case "files": return renderFiles(p);
+      case "roadmap": return renderRoadmap(p);
+      case "evidence": return renderEvidence(p);
+      case "risks": return renderRisks(p);
+      default: return renderHome();
+    }
+  }
+
+  function renderHome() {
+    const N = D.meta.storedPasscode.length; // code width (2 bits = 4 variations)
+    const bitsInit = D.meta.storedPasscode.split("").map(Number);
+    return `
+      <section class="hero-card">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-badges">
+              <span class="hero-badge">EE-VDT · SEM V MINI PROJECT</span>
+              <span class="hero-badge">SPI-STYLE SERIAL LINK</span>
+              <span class="hero-badge">6 ICs · LOGISIM + BREADBOARD</span>
+            </div>
+            <h1>${D.meta.projectTitle}</h1>
+            <p>${D.meta.intro}</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" data-jump="architecture">Explore Architecture →</button>
+              <button class="btn btn-outline" data-jump="verification">Circuit & Verification</button>
+              <button class="btn btn-outline" data-jump="simLab">Open Simulator Lab</button>
+              <button class="btn btn-outline" data-jump="notebook">Weekly Notebook</button>
+            </div>
+          </div>
+
+          <div class="telemetry-box">
+            <div class="telemetry-top">
+              <span>LIVE ${N}-BIT LOCKER BENCH</span>
+              <span id="simCodeReadout">TX: ${N}'b${D.meta.storedPasscode} | Stored: ${N}'b${D.meta.storedPasscode}</span>
+            </div>
+            <div class="padlock-readout">
+              <div class="padlock-state" id="padlockText"><span style="color:#ef4444">🔒 LOCKED</span></div>
+              <div class="led-bank">
+                <div class="led-item"><div class="led" id="ledGreen"></div><span>UNLOCK</span></div>
+                <div class="led-item"><div class="led red-on" id="ledRed"></div><span>LOCK</span></div>
+              </div>
+            </div>
+            <div class="dip-row">
+              ${bitsInit
+                .map(
+                  (b, i) => `
+                <button class="dip-btn ${b ? "on" : ""}" data-bit="${i}">
+                  <span>D${N - 1 - i}</span><strong>${b}</strong>
+                </button>`
+                )
+                .join("")}
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-primary" id="simTransmit" style="flex:1">▶ Send Code</button>
+              <button class="btn btn-outline" id="simStep">Step Clock</button>
+              <button class="btn btn-outline" id="simReset">Reset</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid-4">
+        <div class="card card-hover"><div class="kpi-label">Access Code</div><div class="kpi-val">${N}-Bit</div><div class="kpi-sub">${2 ** N} combinations · Stored ${N}'b${D.meta.storedPasscode}</div></div>
+        <div class="card card-hover"><div class="kpi-label">Hardware</div><div class="kpi-val">6 ICs</div><div class="kpi-sub">NE555 · 74163 · 74165 · 74595 · 7485 · 7432</div></div>
+        <div class="card card-hover"><div class="kpi-label">Functional Reqs</div><div class="kpi-val">${D.frs.length} FRs</div><div class="kpi-sub">Ready for Review 3 Freeze</div></div>
+        <div class="card card-hover"><div class="kpi-label">Last Updated</div><div class="kpi-val" style="font-size:19px">${D.meta.lastUpdated}</div><div class="kpi-sub">${D.meta.teamId} · ${D.meta.activeReview}</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Interactive Serial Transfer Timing (conceptual view)</span>
+          <span class="badge b-blue" id="simCycleReadout">IDLE</span>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted)">Toggle the ${N} DIP switches above (try <code>${D.meta.storedPasscode}</code> for UNLOCK or any other code to stay LOCKED), then click <strong>Send Code</strong> or <strong>Step Clock</strong> to watch the code shift across one bit per clock pulse.</p>
+        <div class="sim-canvas-wrap">
+          <canvas id="spiCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>16-Step Design Progress Strip</span>
+          <span class="badge b-green">Click any step to jump</span>
+        </div>
+        <div class="step-strip">
+          ${D.steps16
+            .map(
+              (s) => `
+            <button class="step-pill ${s.state}" data-jump="${s.page}">
+              <div>${s.n}</div><div>${s.label}</div>
+            </button>`
+            )
+            .join("")}
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Project Objectives</span><span class="badge b-purple">${D.meta.objectives.length} Goals</span></div>
+          <ul style="padding-left:18px;font-size:13.5px;display:grid;gap:6px">
+            ${D.meta.objectives.map((o) => `<li>${o}</li>`).join("")}
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Latest Dated Update</span><span class="badge b-blue">${D.notebook[0].date}</span></div>
+          <p style="font-size:13.5px;margin-bottom:10px"><strong>Objective:</strong> ${D.notebook[0].objective}</p>
+          <p style="font-size:13.5px;margin-bottom:10px"><strong>Decision:</strong> ${D.notebook[0].decision}</p>
+          <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:14px"><strong>Next Action:</strong> ${D.notebook[0].next}</p>
+          <button class="btn btn-subtle" data-jump="notebook">Open Full Engineering Notebook →</button>
+        </div>
+      </div>`;
+  }
+  function renderTeam(p) {
+    return `
+      ${pageHead(p, `${D.meta.teamId} · Subsystem ownership and rotating Portfolio Lead schedule.`)}
+      <div style="display:flex;flex-direction:column;gap:16px">
+        ${D.team
+          .map(
+            (m) => {
+              const fileName = m.photo || m.initials + ".jpg";
+              const rawImageUrl = `https://raw.githubusercontent.com/ursMohanReddy/spi-digital-locker-portfolio/main/assets/team/${fileName}`;
+              return `
+          <div class="card card-hover" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+            <div style="width:260px;height:220px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:34px;font-family:var(--font-mono);overflow:hidden;flex-shrink:0">
+              <img src="assets/team/${fileName}" alt="${m.name}" class="zoomable" style="width:260px;height:220px;object-fit:cover;object-position:${m.photo ? "left center" : "center center"};cursor:zoom-in" onerror="this.onerror=function(){this.style.display='none';this.parentElement.appendChild(document.createTextNode('${m.initials}'))};this.src='${rawImageUrl}'"/>
+            </div>
+            <div style="flex:1;min-width:260px">
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">
+                <div style="font-weight:800;font-size:22px">${m.name}</div>
+                <span class="badge ${m.status === "Current Lead" ? "b-blue" : "b-slate"}">${m.status}</span>
+              </div>
+              <div class="mono" style="font-size:13px;color:var(--text-muted);margin-bottom:14px">${m.usn}</div>
+              <p style="font-size:14.5px;margin-bottom:6px"><strong>Role:</strong> ${m.role}</p>
+              <p style="font-size:14.5px;color:var(--text-muted);margin-bottom:6px"><strong>Owned Subsystem:</strong> ${m.subsystem}</p>
+              <p style="font-size:14.5px;color:var(--text-muted)"><strong>Portfolio Lead Window:</strong> ${m.leadReview}</p>
+            </div>
+          </div>`;
+            }
+          )
+          .join("")}
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Portfolio Lead Rotation & Faculty Mentor</span><span class="badge b-purple">${D.meta.mentor}</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Member</th><th>USN</th><th>Owned Subsystem</th><th>Portfolio Lead Window</th></tr></thead>
+            <tbody>
+              ${D.team.map((m) => `<tr><td><strong>${m.name}</strong></td><td class="mono">${m.usn}</td><td>${m.subsystem}</td><td><span class="badge b-blue">${m.leadReview}</span></td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+  function renderProblem(p) {
+    return `
+      ${pageHead(p, "Step 01 — Need statement, quantified design inputs, background study, and candidate FRs.")}
+      <div class="card"><div class="card-title"><span>Problem Statement</span><span class="badge b-red">Context</span></div><p style="font-size:14px">${D.meta.problemStatement}</p></div>
+      <div class="card">
+        <div class="card-title"><span>Quantified Design Inputs</span><span class="badge b-blue">Source-Tagged</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Parameter</th><th>Quantified Value / Spec</th><th>Source</th></tr></thead>
+            <tbody>
+              ${D.designInputs.map((d) => `<tr><td><strong>${d.param}</strong></td><td class="mono">${d.value}</td><td><span class="badge b-slate">${d.source}</span></td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="grid-2">
+        ${D.backgroundStudy
+          .map(
+            (b) => `
+          <div class="card card-hover">
+            <div class="card-title"><span>${b.title}</span><span class="badge b-purple">${b.type}</span></div>
+            <p style="font-size:13.5px;color:var(--text-muted)">${b.takeaway}</p>
+          </div>`
+          )
+          .join("")}
+      </div>`;
+  }
+
+  function renderConcepts(p) {
+    const totals = D.pughCriteria.reduce(
+      (acc, r) => ({ a: acc.a + r.weight * r.a, b: acc.b + r.weight * r.b, c: acc.c + r.weight * r.c }),
+      { a: 0, b: 0, c: 0 }
+    );
+    return `
+      ${pageHead(p, "Step 02 — Evaluated alternatives, rejected options retained with reasons, and weighted Pugh matrix.")}
+      <div class="grid-3">
+        ${D.concepts
+          .map(
+            (c) => `
+          <div class="card card-hover">
+            <div class="card-title"><span>${c.name}</span><span class="badge ${c.badgeClass}">${c.badge}</span></div>
+            <p style="font-size:13.5px;margin-bottom:10px">${c.summary}</p>
+            <p style="font-size:12.5px;color:var(--emerald);margin-bottom:6px"><strong>Strengths:</strong> ${c.pros}</p>
+            <p style="font-size:12.5px;color:var(--rose)"><strong>Trade-offs:</strong> ${c.cons}</p>
+          </div>`
+          )
+          .join("")}
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Weighted Pugh Decision Matrix</span><span class="badge b-green">Winner: Concept A (+${totals.a})</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Selection Criterion</th><th>Weight</th><th>Concept A (SPI)</th><th>Concept B (Parallel)</th><th>Concept C (UART)</th></tr></thead>
+            <tbody>
+              ${D.pughCriteria
+                .map(
+                  (r) => `<tr><td>${r.criterion}</td><td class="mono">${r.weight}</td><td class="mono">${r.a > 0 ? "+1" : r.a}</td><td class="mono">${r.b > 0 ? "+1" : r.b}</td><td class="mono">${r.c > 0 ? "+1" : r.c}</td></tr>`
+                )
+                .join("")}
+              <tr style="font-weight:800;background:var(--surface-alt)">
+                <td>Weighted Total</td><td class="mono">—</td>
+                <td class="mono" style="color:var(--emerald)">+${totals.a} (CHOSEN)</td>
+                <td class="mono">${totals.b}</td>
+                <td class="mono">${totals.c}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  function renderFRs(p) {
+    const N = D.meta.storedPasscode.length;
+    const savedFreezeDate = localStorage.getItem("spi-fr-freeze-date") || "";
+    const freezeDate = /^\d{4}-\d{2}-\d{2}$/.test(savedFreezeDate) ? savedFreezeDate : "";
+    return `
+      ${pageHead(p, "Step 03 — Live Functional Requirements Table (Appendix C) with verification methods and freeze history.")}
+      <div class="card">
+        <div class="card-title"><span>Functional Requirements (FR1 – FR5)</span><span class="badge b-amber">Freeze Scheduled at Review 3</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Requirement Statement</th><th>Target</th><th>Verification Method</th><th>Status</th></tr></thead>
+            <tbody>
+              ${D.frs
+                .map(
+                  (f) => `<tr><td class="mono"><strong>${f.id}</strong></td><td>${f.desc}</td><td class="mono">${f.target}</td><td>${f.method}</td><td><span class="badge b-blue">${f.status}</span></td></tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>FR Change History Log</span><span class="badge b-slate">Audit Trail</span></div>
+        <p style="font-size:13.5px;color:var(--text-muted)"><strong>18 Nov 2026:</strong> Standardized all FR bit-widths to ${N}-bit access codes following Review 1 observation. Freeze date will be stamped upon Mentor sign-off at Review 3.</p>
+        <div class="freeze-date-field">
+          <label for="frFreezeDate">Mentor approval / FR freeze date</label>
+          <input id="frFreezeDate" type="date" value="${freezeDate}" />
+          <span>Saved in this browser. Add the date after mentor approval.</span>
+        </div>
+      </div>`;
+  }
+
+  function renderArchitecture(p) {
+    const N = D.meta.storedPasscode.length;
+    return `
+      ${pageHead(p, "Steps 04–05 — Six-IC serial architecture (NE555, 74163, 74165, 74595, 7485, 7432). Click any block to inspect ports and governing FRs.")}
+      <div class="card">
+        <div class="card-title"><span>Interactive Six-IC Signal Flow</span><span class="badge b-blue">Animated Bus · Click Any Block</span></div>
+        <svg class="arch-svg" viewBox="0 0 920 270" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="45" width="160" height="175" rx="12" fill="#0c2018" stroke="#ffb800" stroke-width="2" class="arch-node" data-arch="input"/>
+          <text x="92" y="108" text-anchor="middle" fill="#ffb800" font-family="Inter" font-weight="700" font-size="14">Code Entry</text>
+          <text x="92" y="132" text-anchor="middle" fill="#c9d8cf" font-family="JetBrains Mono" font-size="11">${N}-bit DIP Switches</text>
+          <text x="92" y="152" text-anchor="middle" fill="#9db5a8" font-family="JetBrains Mono" font-size="10">FR1 · FR5</text>
+
+          <line x1="172" y1="132" x2="218" y2="132" stroke="#ffb800" stroke-width="2.5" class="spi-flow"/>
+
+          <rect x="218" y="30" width="195" height="205" rx="14" fill="#0c2018" stroke="#ffb800" stroke-width="2" class="arch-node" data-arch="master"/>
+          <text x="315" y="65" text-anchor="middle" fill="#ffb800" font-family="Inter" font-weight="800" font-size="15">Sender Stage</text>
+          <text x="315" y="92" text-anchor="middle" fill="#e6ede8" font-family="JetBrains Mono" font-size="12">NE555 Clock</text>
+          <text x="315" y="118" text-anchor="middle" fill="#9db5a8" font-family="JetBrains Mono" font-size="11">74163 Counter</text>
+          <text x="315" y="144" text-anchor="middle" fill="#9db5a8" font-family="JetBrains Mono" font-size="11">74165 PISO Register</text>
+          <text x="315" y="198" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="11">Governs: FR1, FR4</text>
+
+          <g class="arch-node" data-arch="bus">
+            <line x1="413" y1="85" x2="545" y2="85" stroke="#10b981" stroke-width="3" class="spi-flow"/>
+            <text x="479" y="76" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-weight="700" font-size="11">SERIAL DATA →</text>
+
+            <line x1="413" y1="135" x2="545" y2="135" stroke="#ffb800" stroke-width="3" class="spi-flow"/>
+            <text x="479" y="126" text-anchor="middle" fill="#ffb800" font-family="JetBrains Mono" font-weight="700" font-size="11">SHARED CLOCK →</text>
+
+            <line x1="413" y1="185" x2="545" y2="185" stroke="#a855f7" stroke-width="3" class="spi-flow"/>
+            <text x="479" y="176" text-anchor="middle" fill="#a855f7" font-family="JetBrains Mono" font-weight="700" font-size="11">LOAD / LATCH →</text>
+          </g>
+
+          <rect x="545" y="30" width="195" height="205" rx="14" fill="#0c2018" stroke="#8b5cf6" stroke-width="2" class="arch-node" data-arch="slave"/>
+          <text x="642" y="65" text-anchor="middle" fill="#a78bfa" font-family="Inter" font-weight="800" font-size="15">Receiver Stage</text>
+          <text x="642" y="92" text-anchor="middle" fill="#e6ede8" font-family="JetBrains Mono" font-size="12">74595 SIPO Register</text>
+          <text x="642" y="118" text-anchor="middle" fill="#9db5a8" font-family="JetBrains Mono" font-size="11">7485 Comparator</text>
+          <text x="642" y="144" text-anchor="middle" fill="#9db5a8" font-family="JetBrains Mono" font-size="11">Stored: ${N}'b${D.meta.storedPasscode}</text>
+          <text x="642" y="198" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono" font-size="11">Governs: FR2, FR3</text>
+
+          <line x1="740" y1="132" x2="778" y2="132" stroke="#10b981" stroke-width="2.5" class="spi-flow"/>
+
+          <rect x="778" y="45" width="130" height="175" rx="12" fill="#0c2018" stroke="#10b981" stroke-width="2" class="arch-node" data-arch="compare"/>
+          <text x="843" y="88" text-anchor="middle" fill="#10b981" font-family="Inter" font-weight="700" font-size="13">Lock Output</text>
+          <text x="843" y="118" text-anchor="middle" fill="#10b981" font-family="JetBrains Mono" font-size="11">● Green: A = B</text>
+          <text x="843" y="140" text-anchor="middle" fill="#ef4444" font-family="JetBrains Mono" font-size="11">● Red: A ≠ B</text>
+          <text x="843" y="170" text-anchor="middle" fill="#9db5a8" font-family="JetBrains Mono" font-size="10">7432 OR gate</text>
+        </svg>
+
+        <div id="archInspector" style="margin-top:14px;padding:14px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border)">
+          <strong>Inspector:</strong> Click any block above to view its port interface, governing FR, and design responsibility.
+        </div>
+      </div>
+
+      <div class="grid-2">
+        ${D.archBlocks
+          .map(
+            (b) => `
+          <div class="card card-hover">
+            <div class="card-title"><span>${b.title}</span><span class="badge b-blue">${b.fr}</span></div>
+            <div class="mono" style="font-size:11.5px;color:var(--accent);margin-bottom:8px">${b.ports}</div>
+            <p style="font-size:13.5px;color:var(--text-muted)">${b.desc}</p>
+          </div>`
+          )
+          .join("")}
+      </div>`;
+  }
+
+  function renderCalculations(p) {
+    const bom = D.bom;
+    const money = (n) => n.toFixed(2);
+    return `
+      ${pageHead(p, "Steps 06–09 — Detailed timing, logic, output-load and component calculations with final measurements pending breadboard verification.")}
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Calc 01 · NE555 Clock Frequency</span><span class="badge b-blue">Serves FR1, FR4</span></div>
+          <p class="mono calc-formula">f ≈ 1.44 / ((R1 + 2R2) × C)</p>
+          <p class="calc-note"><strong>Requirement:</strong> few-hertz clock, one visible shift per clock pulse.</p>
+          <div class="calc-steps">
+            <div><span>1</span><p>Select purchased capacitor <strong>C = 4.7 µF</strong>.</p></div>
+            <div><span>2</span><p>Choose standard resistors <strong>R1 = 10 kΩ</strong>, <strong>R2 = 10 kΩ</strong>.</p></div>
+            <div><span>3</span><p><strong>f ≈ 1.44 / ((10k + 20k) × 4.7µ)</strong></p></div>
+            <div><span>4</span><p><strong>f ≈ 10.21 Hz</strong>; period <strong>T ≈ 98 ms</strong>.</p></div>
+          </div>
+          <p class="calc-result"><strong>Design result:</strong> 10.21 Hz is visible and gives about 98 ms between shifts. Final measured frequency is pending Step 13.</p>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Calc 02 · Status LED Resistor</span><span class="badge b-green">Serves FR3</span></div>
+          <p class="mono calc-formula">R = (V_supply − V_LED) / I_LED</p>
+          <div class="calc-steps">
+            <div><span>1</span><p>Assume <strong>5 V supply</strong>, red/green LED drop <strong>2 V</strong>.</p></div>
+            <div><span>2</span><p>Design current target: <strong>I_LED = 10 mA</strong>.</p></div>
+            <div><span>3</span><p><strong>R = (5 − 2) / 0.010 = 300 Ω</strong>.</p></div>
+            <div><span>4</span><p>Select next higher standard value <strong>330 Ω</strong>.</p></div>
+          </div>
+          <p class="calc-result"><strong>Design result:</strong> about <strong>9.09 mA</strong> per LED at 330 Ω. Confirm actual LED voltage and IC source/sink current before final wiring.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Calc 03 · Transfer and Counter Timing</span><span class="badge b-amber">2-Bit Window</span></div>
+        <div class="calc-grid">
+          <div class="calc-block">
+            <strong>Transfer duration</strong>
+            <p><span class="mono">2 bits × 98 ms ≈ 196 ms</span></p>
+            <p>Each 74165 bit is shifted on one clock pulse; 74595 receives both bits and presents a stable 2-bit code.</p>
+          </div>
+          <div class="calc-block">
+            <strong>Counter limit</strong>
+            <p><span class="mono">74163 count = 00 → 01 → 10</span></p>
+            <p>The two active shift states are 01 and 10. Decode state 10 to stop or latch the attempt, preventing extra shifts.</p>
+          </div>
+          <div class="calc-block">
+            <strong>Reset behavior</strong>
+            <p><span class="mono">Reset → Red ON · Green OFF</span></p>
+            <p>The safe state is independent of stored-code coincidence and must be verified before normal operation.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Calc 04 · 7485 Comparator Truth Table</span><span class="badge b-purple">4/4 Codes</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Entered A</th><th>Stored B</th><th>A &gt; B</th><th>A = B</th><th>A &lt; B</th><th>Output</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">00</td><td class="mono">10</td><td>0</td><td>0</td><td>1</td><td><span class="badge b-red">Red · Locked</span></td></tr>
+              <tr><td class="mono">01</td><td class="mono">10</td><td>0</td><td>0</td><td>1</td><td><span class="badge b-red">Red · Locked</span></td></tr>
+              <tr><td class="mono">10</td><td class="mono">10</td><td>0</td><td>1</td><td>0</td><td><span class="badge b-green">Green · Unlocked</span></td></tr>
+              <tr><td class="mono">11</td><td class="mono">10</td><td>1</td><td>0</td><td>0</td><td><span class="badge b-red">Red · Locked</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-top:10px">Tie unused upper 7485 inputs to the correct fixed logic levels and set the cascade inputs for comparison of the 2-bit code.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Bill of Materials</span><span class="badge b-purple">Total ₹${money(bom.total)}</span></div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px">${bom.invoice}</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Part</th><th>Qty</th><th>Rate (₹)</th><th>Amount (₹)</th></tr></thead>
+            <tbody>
+              ${bom.items.map((i) => `<tr><td>${i.n}</td><td>${i.part}</td><td>${i.qty}</td><td class="mono">${money(i.rate)}</td><td class="mono">${money(i.amount)}</td></tr>`).join("")}
+              <tr><td></td><td colspan="3"><strong>Sub Total</strong></td><td class="mono">${money(bom.subtotal)}</td></tr>
+              <tr><td></td><td colspan="3">CGST (9%)</td><td class="mono">${money(bom.cgst)}</td></tr>
+              <tr><td></td><td colspan="3">SGST (9%)</td><td class="mono">${money(bom.sgst)}</td></tr>
+              <tr><td></td><td colspan="3"><strong>Total (as per invoice)</strong></td><td class="mono"><strong>${money(bom.total)}</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="scaffold-box">
+        <h3>Full Schematic & Wiring Table Unlock at Review 4</h3>
+        <p style="margin-top:6px;font-size:13.5px">Add your Logisim-evolution circuit image and the pin-by-pin breadboard wiring table here before Review 4.</p>
+      </div>`;
+  }
+
+  function renderIntegration(p) {
+    const filtered = activeDecisionFilter === "All" ? D.decisions : D.decisions.filter((d) => d.level === activeDecisionFilter);
+    const counts = D.foundationCourses.map((c) => ({
+      course: c,
+      count: D.decisions.filter((d) => d.course.toLowerCase().includes(c.toLowerCase()) || d.meets.toLowerCase().includes(c.toLowerCase())).length
+    }));
+    const priority = {
+      "Digital Circuits": { rank: "CORE", detail: "Combinational logic · flip-flops · counters · registers" },
+      "Analog Electronic Circuits": { rank: "HIGH", detail: "NE555 RC timing · oscillator stability · LEDs" },
+      "Digital System Design (Verilog)": { rank: "HIGH", detail: "Datapath modelling · state sequencing · simulation" },
+      "Computer Organization": { rank: "SUPPORT", detail: "Control sequencing · input · datapath · output" },
+      "Microcontrollers & Interfacing": { rank: "SUPPORT", detail: "Serial transfer concepts · clock · data · latch" }
+    };
+
+    return `
+      ${pageHead(p, "Steps 03–13 — Decision cards linked to the five subjects that directly support this project.")}
+      <div class="card">
+        <div class="card-title">
+          <span>Decision Cards (${filtered.length} shown)</span>
+          <div style="display:flex;gap:6px">
+            ${["All", "Named", "Applied", "Verified"]
+              .map((lvl) => `<button class="btn ${activeDecisionFilter === lvl ? "btn-primary" : "btn-subtle"}" data-filter="${lvl}" style="padding:5px 10px;font-size:12px">${lvl}</button>`)
+              .join("")}
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:12px">
+          ${filtered
+            .map(
+              (d) => `
+            <div class="card" style="background:var(--surface-alt)">
+              <div class="card-title"><span>${d.id} · ${d.title}</span><span class="badge ${d.level === "Verified" ? "b-green" : d.level === "Applied" ? "b-blue" : "b-amber"}">${d.level}</span></div>
+              <p style="font-size:12.5px;margin-bottom:6px"><strong>Options:</strong> ${d.options}</p>
+              <p style="font-size:12.5px;margin-bottom:6px"><strong>FR Served:</strong> <span class="mono">${d.fr}</span> · <strong>Course:</strong> ${d.course}</p>
+              <p style="font-size:12.5px;margin-bottom:6px"><strong>Foundation Concept:</strong> ${d.concept}</p>
+              <p style="font-size:12.5px;margin-bottom:6px"><strong>Concept Applied:</strong> ${d.applied}</p>
+              <p style="font-size:12.5px;margin-bottom:6px"><strong>Where Courses Meet:</strong> ${d.meets}</p>
+              <p style="font-size:12.5px;color:var(--text-muted)"><strong>Predicted:</strong> ${d.predicted} | <strong>Measured:</strong> ${d.measured}</p>
+              <p style="font-size:12.5px;color:var(--text-muted);margin-top:6px"><strong>Learning:</strong> ${d.learning}</p>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Subject Integration Map</span><span class="badge b-purple">Importance Branches</span></div>
+        <div class="foundation-tree">
+          <div class="tree-root">
+            <span class="tree-root-icon">01</span>
+            <div><strong>SPI Digital Locker</strong><small>System integration outcome</small></div>
+          </div>
+          <div class="tree-trunk"></div>
+          <div class="foundation-branches">
+            ${counts
+              .map((x, index) => {
+                const meta = priority[x.course];
+                return `
+                  <div class="foundation-node node-${index + 1}">
+                    <div class="node-connector"></div>
+                    <span class="importance ${meta.rank === "CORE" ? "importance-core" : meta.rank === "HIGH" ? "importance-high" : ""}">${meta.rank}</span>
+                    <strong>${x.course}</strong>
+                    <small>${meta.detail}</small>
+                    <span class="node-count">${x.count} linked decision${x.count === 1 ? "" : "s"}</span>
+                  </div>`;
+              })
+              .join("")}
+          </div>
+        </div>
+      </div>
+      </div>`;
+  }
+
+  function renderVerification(p) {
+    const activeTab = D.verilogTabs.find((t) => t.id === activeVerilogTab) || D.verilogTabs[0];
+    return `
+      ${pageHead(p, "Steps 10–12 — Logisim-evolution simulation, breadboard prototype and test evidence for the six-IC circuit.")}
+      <div class="card">
+        <div class="card-title">
+          <span>Circuit Notes, Truth Table & Test Procedure</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${D.verilogTabs
+              .map((t) => `<button class="btn ${t.id === activeTab.id ? "btn-primary" : "btn-subtle"}" data-vtab="${t.id}" style="padding:5px 10px;font-size:12px">${t.label}</button>`)
+              .join("")}
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted)">${activeTab.desc}</p>
+        <div class="code-box">
+          <div class="code-head">
+            <span>${activeTab.label}</span>
+            <button class="btn btn-outline" id="copyCodeBtn" style="padding:4px 10px;font-size:11px">Copy Text</button>
+          </div>
+          <pre id="verilogCodePre"></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Your Logisim-evolution & Breadboard Evidence</span><span class="badge b-green">Click Image to Zoom</span></div>
+        <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:12px">These two slots are for your team's actual project evidence. Add personal photos in the editable gallery below.</p>
+        <div class="grid-2">
+          <div style="border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center">
+            <img src="https://raw.githubusercontent.com/ursMohanReddy/spi-digital-locker-portfolio/main/assets/images/logisim-circuit.jpg" alt="Logisim-evolution circuit" class="zoomable" style="width:100%;max-height:220px;object-fit:cover;border-radius:8px;cursor:zoom-in" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+            <div style="display:none;padding:34px 10px;color:var(--text-muted);font-size:12.5px">Add your Logisim screenshot as <code>assets/images/logisim-circuit.jpg</code></div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:8px">Fig 8.1 — Logisim-evolution six-IC circuit</div>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center">
+            <div style="padding:34px 10px;color:var(--text-muted);font-size:12.5px">Add your team's breadboard photo as <code>assets/images/breadboard.jpg</code></div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:8px">Fig 8.2 — Breadboard prototype</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Your Project Photo Gallery</span><span class="badge b-blue">Add / Delete</span></div>
+          <div class="project-photo-toolbar">
+            <label class="btn btn-primary" for="projectPhotoInput">+ Add project photos</label>
+            <input id="projectPhotoInput" type="file" accept="image/*" multiple hidden />
+            <button class="btn btn-outline" id="clearProjectPhotos" type="button" disabled>Delete all</button>
+          </div>
+          <p class="project-photo-note">Choose your own locker, breadboard, or test-bench photos. They are saved in this browser only (up to 15 MB per photo) and are not included in the repository. Add your actual build evidence above as project files.</p>
+          <div id="projectPhotoGallery" class="project-photo-gallery" aria-live="polite"></div>
+        </div>
+      </div>`;
+  }
+
+  function renderValidation(p) {
+    return `
+      ${pageHead(p, "Step 13 — Validation Sheet (Appendix G): Predicted vs Measured results for every FR (Final Review).")}
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>FR</th><th>Predicted Value (Dated Before Build)</th><th>Measured Value</th><th>Deviation</th><th>Status</th></tr></thead>
+            <tbody>
+              ${D.frs.map((f) => `<tr><td class="mono"><strong>${f.id}</strong></td><td>${f.target}</td><td style="color:var(--text-muted)">Pending Step 13</td><td>—</td><td><span class="badge b-slate">Pending Final</span></td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  function renderFailures(p) {
+    return `
+      ${pageHead(p, "Steps 11–14 — Debugging & Failure Log (Appendix E): Symptom → Test → Root Cause → Fix → Re-measurement.")}
+      <div class="scaffold-box">
+        <h3>Failure Cycles Populate During Build & Hardware Debugging (Review 5)</h3>
+        <p style="margin:8px 0 16px;font-size:13.5px">At least 3 documented root-cause debugging cycles are required by Final Review. Proactive hardware failure modes are already tracked in Risks & Decisions.</p>
+        <button class="btn btn-primary" data-jump="risks">View Proactive Risk Register →</button>
+      </div>`;
+  }
+
+  function renderNotebook(p) {
+    return `
+      ${pageHead(p, "Weekly dated entries (Appendix B) — Add new entries in js/data.js every Monday and Friday.")}
+      ${D.notebook
+        .map(
+          (n) => `
+        <div class="card">
+          <div class="card-title"><span>${n.date} · ${n.author}</span><span class="badge b-blue">${n.course}</span></div>
+          <p style="font-size:13.5px;margin-bottom:6px"><strong>Objective:</strong> ${n.objective}</p>
+          <p style="font-size:13.5px;margin-bottom:6px"><strong>Decision / Work Done:</strong> ${n.decision}</p>
+          <p style="font-size:13.5px;margin-bottom:6px"><strong>Learning:</strong> ${n.learning}</p>
+          <p style="font-size:13.5px;color:var(--accent)"><strong>Next Action:</strong> ${n.next}</p>
+        </div>`
+        )
+        .join("")}`;
+  }
+
+  function renderReviews(p) {
+    return `
+      ${pageHead(p, "Verbatim faculty review observations and direct trace to portfolio updates (Appendix K).")}
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Review & Date</th><th>Faculty Observation</th><th>Team Response</th><th>Where Updated</th></tr></thead>
+            <tbody>
+              ${D.reviews.map((r) => `<tr><td><strong>${r.review}</strong><div class="mono" style="font-size:11px;color:var(--text-muted)">${r.date}</div></td><td>${r.observation}</td><td>${r.response}</td><td><span class="badge b-green">${r.where}</span></td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  function renderReflections(p) {
+    return `${pageHead(p, "Step 15 — Individual team reflections after each review and lessons for Sem VI–VII.")}
+      <div class="scaffold-box"><h3>Reflections Open After Each Review & Complete at Final Review</h3><p style="margin-top:6px;font-size:13.5px">Each member (Pallavi, Achsah, Ansiba, Mohan) adds their own learning takeaway after every review milestone.</p></div>`;
+  }
+
+    function renderDemo(p) {
+    return `${pageHead(p, "Step 16 — 3–5 minute Final Demonstration video walking through FR1–FR5 and summary poster.")}
+      <div class="card">
+        <div class="card-title"><span>Demonstration Video</span><span class="badge b-green">Prototype Demo</span></div>
+        <video controls preload="metadata" style="width:100%;max-height:480px;border-radius:8px;background:#000">
+          <source src="https://raw.githubusercontent.com/ursMohanReddy/spi-digital-locker-portfolio/main/assets/video/demo.mp4" type="video/mp4"/>
+          Your browser does not support video playback.
+        </video>
+      </div>
+      <div class="scaffold-box"><h3>Summary Poster (Step 16)</h3><p style="margin-top:6px;font-size:13.5px">Add the poster PDF here before the Final Viva.</p></div>`;
+  }
+
+  function renderFiles(p) {
+    return `
+      ${pageHead(p, "Links to the formal report, Logisim circuit file, breadboard photos, purchase invoice and IC datasheets.")}
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Deliverable</th><th>Format</th><th>Status</th><th>Link</th></tr></thead>
+            <tbody>
+              ${D.files.map((f) => `<tr><td><strong>${f.name}</strong></td><td class="mono">${f.type}</td><td><span class="badge b-blue">${f.status}</span></td><td><a href="${f.url}" class="btn btn-subtle" style="text-decoration:none;padding:4px 10px;font-size:12px">Open</a></td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>IC Datasheets (Texas Instruments)</span><span class="badge b-purple">${D.datasheets.length} ICs</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>IC</th><th>TI Part</th><th>Function</th><th>Datasheet</th></tr></thead>
+            <tbody>
+              ${D.datasheets.map((d) => `<tr><td class="mono"><strong>${d.ic}</strong></td><td class="mono">${d.part}</td><td>${d.function}</td><td><a href="${d.url}" target="_blank" rel="noopener" class="btn btn-subtle" style="text-decoration:none;padding:4px 10px;font-size:12px">TI PDF</a>${d.local ? ` <a href="${d.local}" target="_blank" rel="noopener" class="btn btn-subtle" style="text-decoration:none;padding:4px 10px;font-size:12px">Local copy</a>` : ""}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  function renderRoadmap(p) {
+    const milestones = [
+      { r: "Review 1 — Theme Approval (5 Marks)", pages: "Home, 1, 2, 11, 12", state: "Done", cls: "b-green" },
+      { r: "Review 2 — Concept Selection (10 Marks)", pages: "+ Page 3 (Pugh Matrix & Alternatives)", state: "Active", cls: "b-blue" },
+      { r: "Review 3 — FR & Architecture Hard Gate (15 Marks)", pages: "+ Pages 4, 5, 7 (Frozen FRs & Applied Cards)", state: "Next", cls: "b-amber" },
+      { r: "Review 4 — Design & Calculations (20 Marks)", pages: "+ Page 6 (Calc Cards, Schematic, BOM)", state: "Upcoming", cls: "b-slate" },
+      { r: "Review 5 — Build, Sim & Debugging (20 Marks)", pages: "+ Pages 8, 10 (Breadboard Build + 2+ Failure Cycles)", state: "Upcoming", cls: "b-slate" },
+      { r: "Final Review — Validation & Viva (30 Marks)", pages: "All 16 Pages + Verified Cards + Demo Video", state: "Upcoming", cls: "b-slate" }
+    ];
+    return `${pageHead(p, "EE-VDT Semester V review milestones and required live pages.")}
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>Review Gate</th><th>Required Pages</th><th>Status</th></tr></thead><tbody>
+        ${milestones.map((m) => `<tr><td><strong>${m.r}</strong></td><td>${m.pages}</td><td><span class="badge ${m.cls}">${m.state}</span></td></tr>`).join("")}
+      </tbody></table></div></div>`;
+  }
+
+  function renderEvidence(p) {
+    const checks = [
+      "Chronological dated progress visible week by week from Home page",
+      "Every design decision keeps rejected options with clear reasons",
+      "Every decision card names a specific foundation concept applied with numbers",
+      "Predictions are date-stamped earlier than hardware measurements",
+      "At least 3 failure-and-fix debugging cycles logged with re-measurement",
+      "Every faculty review observation answered with a direct page reference",
+      "Individual reflections written by all 4 team members"
+    ];
+    return `${pageHead(p, "Mentor 8-point EE-VDT quality verification checklist.")}
+      <div class="card"><ul style="list-style:none;display:grid;gap:10px;font-size:14px">
+        ${checks.map((c) => `<li><label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox"/> <span>${c}</span></label></li>`).join("")}
+      </ul></div>`;
+  }
+
+  function renderRisks(p) {
+    return `${pageHead(p, "Proactive hardware risk register before breadboard integration.")}
+      <div class="grid-2">
+        ${D.risks
+          .map(
+            (r) => `
+          <div class="card card-hover">
+            <div class="card-title"><span>${r.id} · ${r.title}</span><span class="badge ${r.severity === "High" ? "b-red" : "b-amber"}">${r.severity}</span></div>
+            <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:10px"><strong>Mitigation:</strong> ${r.mitigation}</p>
+            <span class="badge b-green">${r.status}</span>
+          </div>`
+          )
+          .join("")}
+      </div>`;
+  }
+
+  function bindPageInteractions(pageId) {
+        mainContent.querySelectorAll(".zoomable").forEach((img) => {
+      img.addEventListener("click", () => {
+        document.getElementById("lightboxImg").src = img.src;
+        document.getElementById("lightboxCaption").textContent = img.alt;
+        document.getElementById("lightbox").classList.remove("hidden");
+      });
+    });
+
+    if (pageId === "frs") {
+      const freezeDateInput = document.getElementById("frFreezeDate");
+      freezeDateInput.addEventListener("change", () => {
+        localStorage.setItem("spi-fr-freeze-date", freezeDateInput.value);
+        showToast("Approval date saved");
+      });
+    }
+
+    if (pageId === "concepts") {
+      const panel = document.getElementById("conceptDetail");
+      mainContent.querySelectorAll("[data-concept]").forEach((card) => {
+        card.addEventListener("click", () => {
+          mainContent.querySelectorAll("[data-concept]").forEach((c) => (c.style.outline = ""));
+          card.style.outline = "2px solid var(--accent)";
+          panel.innerHTML = conceptDetailHtml(Number(card.dataset.concept));
+          panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
+    }
+    mainContent.querySelectorAll("[data-jump]").forEach((el) => {
+      el.addEventListener("click", () => navigate(el.dataset.jump));
+    });
+
+    if ((pageId === "home" || pageId === "simLab") && window.SPISimulator) {
+      window.SPISimulator.init();
+    }
+
+    if (pageId === "simLab" && window.SPISimulator) {
+      const codes = Array.from({ length: 2 ** D.meta.storedPasscode.length }, (_, value) =>
+        value.toString(2).padStart(D.meta.storedPasscode.length, "0")
+      );
+      const storedSelect = document.getElementById("simStoredCode");
+      const speedInput = document.getElementById("simSpeed");
+      const speedReadout = document.getElementById("simSpeedReadout");
+      const truthRows = document.getElementById("simLabTruthRows");
+      window.SPISimulator.setStepDelay(speedInput.value);
+
+      const updateTruthTable = (storedCode) => {
+        truthRows.innerHTML = codes
+          .map((code) => {
+            const matches = code === storedCode;
+            const relation = matches ? "A = B" : code > storedCode ? "A > B" : "A < B";
+            return `<tr><td class="mono">${code}</td><td class="mono">${storedCode}</td><td>${relation}</td><td><span class="badge ${matches ? "b-green" : "b-red"}">${matches ? "UNLOCKED" : "LOCKED"}</span></td></tr>`;
+          })
+          .join("");
+      };
+
+      storedSelect.addEventListener("change", () => {
+        window.SPISimulator.setStoredCode(storedSelect.value);
+        updateTruthTable(storedSelect.value);
+      });
+
+      speedInput.addEventListener("input", () => {
+        window.SPISimulator.setStepDelay(speedInput.value);
+        speedReadout.textContent = `${speedInput.value} ms per step`;
+      });
+
+      mainContent.querySelectorAll("[data-sim-test-code]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          window.SPISimulator.setEnteredCode(btn.dataset.simTestCode);
+          showToast(`Loaded input code ${btn.dataset.simTestCode}`);
+        });
+      });
+    }
+
+    if (pageId === "architecture") {
+      const box = document.getElementById("archInspector");
+      mainContent.querySelectorAll(".arch-node").forEach((node) => {
+        node.addEventListener("click", () => {
+          const item = D.archBlocks.find((b) => b.id === node.dataset.arch);
+          if (item && box) {
+            box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><strong>${item.title} (${item.board})</strong><span class="badge b-blue">${item.fr}</span></div><div class="mono" style="font-size:12px;color:var(--accent);margin-bottom:6px">${item.ports}</div><p style="font-size:13.5px;color:var(--text-muted)">${item.desc}</p>`;
+          }
+        });
+      });
+    }
+
+    if (pageId === "integration") {
+      mainContent.querySelectorAll("[data-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeDecisionFilter = btn.dataset.filter;
+          navigate("integration", false);
+        });
+      });
+    }
+
+    if (pageId === "verification") {
+      const activeTab = D.verilogTabs.find((t) => t.id === activeVerilogTab) || D.verilogTabs[0];
+      const pre = document.getElementById("verilogCodePre");
+      if (pre) pre.textContent = activeTab.code;
+
+      const photoInput = document.getElementById("projectPhotoInput");
+      photoInput.addEventListener("change", async () => {
+        try {
+          const count = await saveProjectPhotos(photoInput.files);
+          await renderProjectPhotoGallery();
+          if (count) showToast(`${count} photo${count === 1 ? "" : "s"} added`);
+        } catch (error) {
+          console.error(error);
+          showToast(error.message || "Could not add the selected photos.");
+        } finally {
+          photoInput.value = "";
+        }
+      });
+
+      document.getElementById("clearProjectPhotos").addEventListener("click", async () => {
+        if (!window.confirm("Delete all photos saved in this browser's project gallery?")) return;
+        try {
+          await deleteAllProjectPhotos();
+          await renderProjectPhotoGallery();
+          showToast("Photo gallery cleared");
+        } catch (error) {
+          console.error(error);
+          showToast(error.message || "Could not clear the photo gallery.");
+        }
+      });
+
+      renderProjectPhotoGallery().catch((error) => {
+        console.error(error);
+        showToast(error.message || "Could not load the saved photo gallery.");
+      });
+
+      mainContent.querySelectorAll("[data-vtab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeVerilogTab = btn.dataset.vtab;
+          navigate("verification", false);
+        });
+      });
+
+      const copyBtn = document.getElementById("copyCodeBtn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", () => {
+          copyText(activeTab.code)
+            .then(() => showToast(`Copied ${activeTab.label} to clipboard!`))
+            .catch(() => showToast("Could not copy automatically. Select the text and press Ctrl+C."));
+        });
+      }
+    mainContent.querySelectorAll(pageId === "verification" ? ".none" : ".zoomable").forEach((img) => {
+        img.addEventListener("click", () => {
+          document.getElementById("lightboxImg").src = img.src;
+          document.getElementById("lightboxCaption").textContent = img.alt;
+          document.getElementById("lightbox").classList.remove("hidden");
+        });
+      });
+    }
+  }
+
+  // Copy that also works when the page is opened as a plain file
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve, reject) => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy") ? resolve() : reject();
+      } catch (e) {
+        reject(e);
+      }
+      document.body.removeChild(ta);
+    });
+  }
+
+  function openCmd() {
+    cmdModal.classList.remove("hidden");
+    cmdInput.value = "";
+    renderCmdResults("");
+    cmdInput.focus();
+  }
+
+  function renderCmdResults(q) {
+    const term = q.trim().toLowerCase();
+    const matches = D.pages.filter((p) => p.title.toLowerCase().includes(term) || p.step.toLowerCase().includes(term));
+    cmdResults.innerHTML = matches
+      .map((p) => `<button class="cmd-item" data-cmd="${p.id}"><span>${p.num} · ${p.title}</span><span class="badge b-slate">${p.step}</span></button>`)
+      .join("");
+    cmdResults.querySelectorAll(".cmd-item").forEach((b) => {
+      b.addEventListener("click", () => {
+        cmdModal.classList.add("hidden");
+        navigate(b.dataset.cmd);
+      });
+    });
+  }
+
+  function bindGlobalEvents() {
+    document.getElementById("menuToggle").addEventListener("click", () => sidebar.classList.toggle("open"));
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("spi-theme", next);
+      document.getElementById("themeToggle").textContent = next === "dark" ? "☀️" : "🌙";
+    });
+    document.getElementById("paletteSelect").addEventListener("change", (e) => {
+      const palette = e.target.value;
+      document.documentElement.setAttribute("data-palette", palette);
+      localStorage.setItem("spi-palette", palette);
+      showToast(`${e.target.options[e.target.selectedIndex].text} selected`);
+    });
+
+    document.getElementById("searchTrigger").addEventListener("click", openCmd);
+    document.getElementById("cmdClose").addEventListener("click", () => cmdModal.classList.add("hidden"));
+    cmdInput.addEventListener("input", (e) => renderCmdResults(e.target.value));
+    cmdModal.addEventListener("click", (e) => { if (e.target === cmdModal) cmdModal.classList.add("hidden"); });
+
+    document.getElementById("lightboxClose").addEventListener("click", () => document.getElementById("lightbox").classList.add("hidden"));
+    document.getElementById("lightbox").addEventListener("click", (e) => { if (e.target.id === "lightbox") e.target.classList.add("hidden"); });
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openCmd();
+      } else if (e.key === "Escape") {
+        cmdModal.classList.add("hidden");
+        document.getElementById("lightbox").classList.add("hidden");
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      const target = location.hash.replace("#", "");
+      if (target && target !== currentPage && D.pages.some((p) => p.id === target)) {
+        navigate(target, false);
+      }
+    });
+  }
+
+  init();
+})();
+  </script>
+</body>
+</html>
